@@ -43,6 +43,7 @@ http://localhost:3000 を開いてアカウントを作成してください。�
    - `RESEND_API_KEY`：https://resend.com で作成。確認メールの送信に使う
    - `EMAIL_FROM`：送信元。Resend で自分のドメインを認証するまでは `onboarding@resend.dev` からしか送れず、宛先も自分のアドレスに限られる
    - `APP_URL`：公開URL（例 `https://casino-xxx.vercel.app`）
+   - `REQUIRE_EMAIL_VERIFICATION`：Resend の準備ができるまでは `false` にするとメール確認を省略できる（新規登録がすぐ遊べる）
 4. Deploy。ビルド時に `vercel-build` が実行され、マイグレーションも自動で適用されます
 
 クラッシュは WebSocket を使わず、ブラウザが約1秒ごとに状態を取得する方式なので、Vercel のサーバーレス環境でもそのまま動きます。
