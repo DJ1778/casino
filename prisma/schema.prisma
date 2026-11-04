@@ -18,6 +18,7 @@ model User {
   sessions     Session[]
   plays        Play[]
   games        ActiveGame[]
+  seed         Seed?
 }
 
 model Session {
@@ -46,10 +47,13 @@ model Play {
   payout    BigInt
   netUsd    Float
   detail    String
+  nonce     Int?
+  seedHash  String?
   createdAt DateTime @default(now())
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId, createdAt])
+  @@index([createdAt])
 }
 
 // 進行中のブラックジャック／ポーカー（山札はサーバー側だけに保存）
@@ -62,4 +66,16 @@ model ActiveGame {
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@id([userId, game])
+}
+
+// Provably Fair：結果 = HMAC_SHA256(serverSeed, "clientSeed:nonce:round") から作る乱数
+model Seed {
+  userId         String  @id
+  serverSeed     String
+  clientSeed     String
+  nonce          Int     @default(0)
+  prevServerSeed String?
+  prevClientSeed String?
+  prevNonce      Int?
+  user           User    @relation(fields: [userId], references: [id], onDelete: Cascade)
 }

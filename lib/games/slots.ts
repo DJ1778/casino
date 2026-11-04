@@ -1,14 +1,8 @@
 import "server-only";
-import { randomInt } from "node:crypto";
+import { SLOT_SYMBOLS, slotReels } from "../fair-shared";
 
-// [記号, 出現の重み, 3つ揃いの倍率]
-export const SLOT_SYMBOLS: [string, number, number][] = [
-  ["₿", 2, 50], ["7", 3, 25], ["💎", 4, 15], ["Ξ", 6, 10], ["🔔", 8, 6], ["🍒", 10, 4],
-];
-const POOL = SLOT_SYMBOLS.flatMap(([s, w]) => Array<string>(w).fill(s));
-
-export function spin(stake: bigint) {
-  const reels = [0, 1, 2].map(() => POOL[randomInt(POOL.length)]);
+export function spin(stake: bigint, floats: number[]) {
+  const reels = slotReels(floats);
   const [a, b, c] = reels;
   let payout = 0n;
   let label = "ハズレ";

@@ -2,12 +2,13 @@
 import { useRef, useState } from "react";
 import { api } from "@/lib/api";
 import { fmt } from "@/lib/coins";
+import Shell from "./Shell";
 import { type GameProps, type Msg, tone } from "./types";
 
 const SYMS = ["₿", "7", "💎", "Ξ", "🔔", "🍒"];
 const PAYS: [string, number][] = [["₿", 50], ["7", 25], ["💎", 15], ["Ξ", 10], ["🔔", 6], ["🍒", 4]];
 
-export default function Slots({ coin, bet, update }: GameProps) {
+export default function Slots({ coin, bet, betField, update }: GameProps) {
   const [reels, setReels] = useState(["₿", "Ξ", "7"]);
   const [spinning, setSpinning] = useState([false, false, false]);
   const [hit, setHit] = useState(false);
@@ -42,18 +43,17 @@ export default function Slots({ coin, bet, update }: GameProps) {
   }
 
   return (
-    <div className="stack">
-      <div className="reels">
-        {reels.map((s, i) => (
-          <div key={i} className={`reel ${spinning[i] ? "spin" : ""} ${hit ? "hit" : ""}`}>{s}</div>
-        ))}
-      </div>
-      <div className={`msg ${msg.tone ?? ""}`} aria-live="polite">{msg.text}</div>
-      <div className="actions"><button className="go" onClick={spin} disabled={busy}>スピン</button></div>
-      <div className="paytable">
-        {PAYS.map(([s, m]) => <span key={s}>{s}{s}{s} <b>×{m}</b></span>)}
-        <span>ペア <b>×1.5</b></span>
-      </div>
-    </div>
+    <Shell betField={betField} msg={msg}
+      action={<button className="go" onClick={spin} disabled={busy}>スピン</button>}
+      stage={<div className="stack">
+        <div className="reels">
+          {reels.map((s, i) => <div key={i} className={`reel ${spinning[i] ? "spin" : ""} ${hit ? "hit" : ""}`}>{s}</div>)}
+        </div>
+        <div className="paytable">
+          {PAYS.map(([s, m]) => <span key={s}>{s}{s}{s} <b>×{m}</b></span>)}
+          <span>ペア <b>×1.5</b></span>
+        </div>
+      </div>}
+    />
   );
 }

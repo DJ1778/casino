@@ -5,6 +5,8 @@ import { prisma, type Tx } from "@/lib/db";
 import { draw } from "@/lib/deck";
 import { BJ_LABEL, bjPayout, dealerPlay, handValue, naturalResult, newRound, type BJResult, type BJState } from "@/lib/games/blackjack";
 import { ApiError, route } from "@/lib/http";
+import { nextFloats } from "@/lib/fair";
+import { floatsNeeded } from "@/lib/fair-shared";
 import { coinSchema, credit, debit, recordPlay, unitsSchema, wallets } from "@/lib/wallet";
 
 const body = z.discriminatedUnion("action", [
@@ -32,7 +34,7 @@ function view(s: BJState, stake: bigint, done: { result: BJResult; payout: bigin
 async function settle(tx: Tx, userId: string, coin: Coin, stake: bigint, s: BJState, result: BJResult) {
   const payout = bjPayout(stake, result);
   await credit(tx, userId, coin, payout);
-  await recordPlay(tx, userId, "ブラックジャック", coin, stake, payout, `${BJ_LABEL[result]} ${handValue(s.p)}対${handValue(s.d)}`);
+  await recordPlay(tx, userId, "ブラックジャック", coin, stake, payout, `${BJ_LABEL[result]} ${handValue(s.p)}対${handValue(s.d)}`, s.nonce !== undefined ? { nonce: s.nonce, seedHash: s.seedHash! } : undefined);
   await tx.activeGame.deleteMany({ where: { userId, game: "blackjack" } });
   return { ...view(s, stake, { result, payout }), coin, wallets: await wallets(tx, userId) };
 }
@@ -50,7 +52,8 @@ export const POST = route(async (req) => {
     if (b.action === "deal") {
       if (await tx.activeGame.findUnique({ where: where(u.id) })) throw new ApiError(409, "進行中のゲームがあります。");
       await debit(tx, u.id, b.coin, b.bet);
-      const s = newRound();
+      const fair = await nextFloats(tx, u.id, floatsNeeded.cards(6));
+      const s = { ...newRound(fair.floats), nonce: fair.nonce, seedHash: fair.seedHash };
       const nat = naturalResult(s);
       if (nat) return settle(tx, u.id, b.coin, b.bet, s, nat);
       await tx.activeGame.create({ data: { userId: u.id, game: "blackjack", coin: b.coin, stake: b.bet, state: JSON.stringify(s) } });

@@ -1,8 +1,8 @@
 import "server-only";
 import type { Card } from "../card";
-import { draw, shuffled } from "../deck";
+import { draw, shuffleCards } from "../deck";
 
-export type BJState = { deck: Card[]; p: Card[]; d: Card[] };
+export type BJState = { deck: Card[]; p: Card[]; d: Card[]; nonce?: number; seedHash?: string };
 export type BJResult = "blackjack" | "win" | "push" | "lose" | "bust";
 
 export function handValue(h: Card[]) {
@@ -14,8 +14,8 @@ export function handValue(h: Card[]) {
   return t;
 }
 
-export function newRound(): BJState {
-  const deck = shuffled(6);
+export function newRound(floats: number[]): BJState {
+  const deck = shuffleCards(floats, 6);
   return { deck, p: [draw(deck), draw(deck)], d: [draw(deck), draw(deck)] };
 }
 

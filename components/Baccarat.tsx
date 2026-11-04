@@ -4,6 +4,7 @@ import { api } from "@/lib/api";
 import type { Card } from "@/lib/card";
 import { fmt } from "@/lib/coins";
 import PlayingCard from "./PlayingCard";
+import Shell from "./Shell";
 import { type GameProps, type Msg, tone } from "./types";
 
 type Spot = "player" | "banker" | "tie";
@@ -13,7 +14,7 @@ const SPOTS: { k: Spot; label: string; pay: string; cls: string }[] = [
   { k: "banker", label: "バンカー", pay: "0.95:1", cls: "b" },
 ];
 
-export default function Baccarat({ coin, bet, update }: GameProps) {
+export default function Baccarat({ coin, bet, betField, update }: GameProps) {
   const [bets, setBets] = useState<Record<Spot, bigint>>({ player: 0n, banker: 0n, tie: 0n });
   const [hands, setHands] = useState<{ player: Card[]; banker: Card[]; pt: number; bt: number; winner: Spot } | null>(null);
   const [busy, setBusy] = useState(false);
@@ -39,26 +40,27 @@ export default function Baccarat({ coin, bet, update }: GameProps) {
   }
 
   return (
-    <div className="stack">
-      <div className="bac">
-        <div className="hand"><h3>プレイヤー <span className="num">{hands?.pt ?? ""}</span></h3><div className="cards">{hands?.player.map((c, i) => <PlayingCard key={i} card={c} />)}</div></div>
-        <div className="hand"><h3>バンカー <span className="num">{hands?.bt ?? ""}</span></h3><div className="cards">{hands?.banker.map((c, i) => <PlayingCard key={i} card={c} />)}</div></div>
-      </div>
-      <div className="spots">
-        {SPOTS.map((s) => (
-          <button key={s.k} className={`spot ${s.cls} ${hands?.winner === s.k ? "won" : ""}`} disabled={busy}
-            onClick={() => setBets((b) => ({ ...b, [s.k]: b[s.k] + bet }))}>
-            <strong>{s.label}</strong><small>配当 {s.pay}</small>
-            <span className="num">{bets[s.k] ? `${fmt(bets[s.k], coin)}` : "—"}</span>
-          </button>
-        ))}
-      </div>
-      <div className={`msg ${msg.tone ?? ""}`} aria-live="polite">{msg.text}</div>
-      <div className="actions">
-        <button className="go" onClick={deal} disabled={busy || total === 0n}>ディール（{fmt(total, coin)} {coin}）</button>
+    <Shell betField={betField} msg={msg}
+      controls={<div className="who">ベット先をタップすると、上の額のチップを1枚置きます。タイのときプレイヤー／バンカーへのベットは返却されます。</div>}
+      action={<>
+        <button className="go" onClick={deal} disabled={busy || total === 0n}>ディール（{fmt(total, coin)}）</button>
         <button className="go alt" onClick={() => setBets({ player: 0n, banker: 0n, tie: 0n })} disabled={busy}>チップをクリア</button>
-      </div>
-      <p className="paytable">タイの場合、プレイヤーとバンカーへのベットは返却されます。チップは次のゲームにもそのまま残ります。</p>
-    </div>
+      </>}
+      stage={<div className="stack felt">
+        <div className="bac">
+          <div className="hand"><h3>プレイヤー <span className="num">{hands?.pt ?? ""}</span></h3><div className="cards">{hands?.player.map((c, i) => <PlayingCard key={i} card={c} />)}</div></div>
+          <div className="hand"><h3>バンカー <span className="num">{hands?.bt ?? ""}</span></h3><div className="cards">{hands?.banker.map((c, i) => <PlayingCard key={i} card={c} />)}</div></div>
+        </div>
+        <div className="spots">
+          {SPOTS.map((s) => (
+            <button key={s.k} className={`spot ${s.cls} ${hands?.winner === s.k ? "won" : ""}`} disabled={busy}
+              onClick={() => setBets((b) => ({ ...b, [s.k]: b[s.k] + bet }))}>
+              <strong>{s.label}</strong><small>配当 {s.pay}</small>
+              <span className="num">{bets[s.k] ? fmt(bets[s.k], coin) : "—"}</span>
+            </button>
+          ))}
+        </div>
+      </div>}
+    />
   );
 }

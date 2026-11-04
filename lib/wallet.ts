@@ -20,8 +20,8 @@ export async function credit(tx: Tx, userId: string, coin: Coin, amount: bigint)
   if (amount > 0n) await tx.wallet.update({ where: { userId_coin: { userId, coin } }, data: { amount: { increment: amount } } });
 }
 
-export async function recordPlay(tx: Tx, userId: string, game: string, coin: Coin, stake: bigint, payout: bigint, detail: string) {
-  await tx.play.create({ data: { userId, game, coin, stake, payout, detail, netUsd: toUsd(payout - stake, coin) } });
+export async function recordPlay(tx: Tx, userId: string, game: string, coin: Coin, stake: bigint, payout: bigint, detail: string, fair?: { nonce: number; seedHash: string }) {
+  await tx.play.create({ data: { userId, game, coin, stake, payout, detail, netUsd: toUsd(payout - stake, coin), nonce: fair?.nonce, seedHash: fair?.seedHash } });
 }
 
 export async function wallets(tx: Tx, userId: string) {

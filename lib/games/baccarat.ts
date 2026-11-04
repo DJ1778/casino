@@ -1,13 +1,13 @@
 import "server-only";
 import type { Card } from "../card";
-import { draw, shuffled } from "../deck";
+import { draw, shuffleCards } from "../deck";
 
 export type BacBets = { player: bigint; banker: bigint; tie: bigint };
 const pt = (c: Card) => (c.r >= 10 ? 0 : c.r);
 const total = (h: Card[]) => h.reduce((a, c) => a + pt(c), 0) % 10;
 
-export function playBaccarat(bets: BacBets) {
-  const shoe = shuffled(8);
+export function playBaccarat(bets: BacBets, floats: number[]) {
+  const shoe = shuffleCards(floats, 8);
   const p = [draw(shoe), draw(shoe)];
   const b = [draw(shoe), draw(shoe)];
   const natural = total(p) >= 8 || total(b) >= 8;

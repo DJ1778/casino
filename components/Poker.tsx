@@ -4,6 +4,7 @@ import { api } from "@/lib/api";
 import type { Card } from "@/lib/card";
 import { type Coin, fmt } from "@/lib/coins";
 import PlayingCard from "./PlayingCard";
+import Shell from "./Shell";
 import { type GameProps, type Msg, tone } from "./types";
 
 const PAYTABLE: [string, string, number][] = [
@@ -11,7 +12,7 @@ const PAYTABLE: [string, string, number][] = [
   ["flush", "フラッシュ", 6], ["straight", "ストレート", 4], ["trips", "スリーカード", 3], ["twopair", "ツーペア", 2], ["jacks", "J以上のワンペア", 1],
 ];
 
-export default function Poker({ coin, bet, update }: GameProps) {
+export default function Poker({ coin, bet, betField, update }: GameProps) {
   const [hand, setHand] = useState<Card[] | null>(null);
   const [holds, setHolds] = useState([false, false, false, false, false]);
   const [phase, setPhase] = useState<"idle" | "holding" | "done">("idle");
@@ -49,26 +50,25 @@ export default function Poker({ coin, bet, update }: GameProps) {
   }
 
   return (
-    <div className="stack">
-      <div className="pk">
-        {(hand ?? Array(5).fill(null)).map((c: Card | null, i: number) => (
-          <button key={i} className={holds[i] && phase === "holding" ? "held" : ""} disabled={phase !== "holding" || busy}
-            onClick={() => setHolds((h) => h.map((x, j) => (j === i ? !x : x)))} aria-pressed={holds[i]}>
-            <PlayingCard card={c} />
-            <span className="holdtag">{phase === "holding" && holds[i] ? "HOLD" : ""}</span>
-          </button>
-        ))}
-      </div>
-      <div className={`msg ${msg.tone ?? ""}`} aria-live="polite">{msg.text}</div>
-      <div className="actions">
-        {phase === "holding"
-          ? <button className="go" onClick={drawCards} disabled={busy}>ドロー</button>
-          : <button className="go" onClick={deal} disabled={busy}>ディール</button>}
-      </div>
-      <div className="paytable">
-        {PAYTABLE.map(([k, l, m]) => <span key={k} className={rank === k ? "on" : ""}>{l} <b>×{m}</b></span>)}
-      </div>
-      {phase === "holding" && handCoin !== coin && <p className="paytable">この手札は {handCoin} で賭けています。</p>}
-    </div>
+    <Shell betField={betField} msg={msg}
+      controls={phase === "holding" && handCoin !== coin ? <div className="who">この手札は {handCoin} で賭けています。</div> : undefined}
+      action={phase === "holding"
+        ? <button className="go" onClick={drawCards} disabled={busy}>ドロー</button>
+        : <button className="go" onClick={deal} disabled={busy}>ディール</button>}
+      stage={<div className="stack felt">
+        <div className="pk">
+          {(hand ?? Array(5).fill(null)).map((c: Card | null, i: number) => (
+            <button key={i} className={holds[i] && phase === "holding" ? "held" : ""} disabled={phase !== "holding" || busy}
+              onClick={() => setHolds((h) => h.map((x, j) => (j === i ? !x : x)))} aria-pressed={holds[i]}>
+              <PlayingCard card={c} />
+              <span className="holdtag">{phase === "holding" && holds[i] ? "HOLD" : ""}</span>
+            </button>
+          ))}
+        </div>
+        <div className="paytable">
+          {PAYTABLE.map(([k, l, m]) => <span key={k} className={rank === k ? "on" : ""}>{l} <b>×{m}</b></span>)}
+        </div>
+      </div>}
+    />
   );
 }

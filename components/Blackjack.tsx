@@ -4,12 +4,13 @@ import { api } from "@/lib/api";
 import type { Card } from "@/lib/card";
 import { type Coin, fmt } from "@/lib/coins";
 import PlayingCard from "./PlayingCard";
+import Shell from "./Shell";
 import { type GameProps, type Msg, tone } from "./types";
 
 type View = { status: "idle" | "playing" | "done"; player?: Card[]; dealer?: (Card | null)[]; playerValue?: number; dealerValue?: number;
   canDouble?: boolean; coin?: Coin; stake?: string; payout?: string; resultLabel?: string; wallets?: any };
 
-export default function Blackjack({ coin, bet, update }: GameProps) {
+export default function Blackjack({ coin, bet, betField, update }: GameProps) {
   const [v, setV] = useState<View>({ status: "idle" });
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<Msg>({ text: "ベット額を決めて「ディール」。ブラックジャックは3:2、ディーラーは17で止まります。" });
@@ -37,16 +38,18 @@ export default function Blackjack({ coin, bet, update }: GameProps) {
   const playing = v.status === "playing";
 
   return (
-    <div className="stack">
-      <div className="hand"><h3>ディーラー <span className="num">{v.dealerValue ?? ""}</span></h3><div className="cards">{v.dealer?.map((c, i) => <PlayingCard key={i} card={c} />)}</div></div>
-      <div className="hand"><h3>あなた <span className="num">{v.playerValue ?? ""}</span>{playing && v.coin && <> ・ ベット {fmt(v.stake!, v.coin)} {v.coin}</>}</h3><div className="cards">{v.player?.map((c, i) => <PlayingCard key={i} card={c} />)}</div></div>
-      <div className={`msg ${msg.tone ?? ""}`} aria-live="polite">{msg.text}</div>
-      <div className="actions">
-        <button className="go" disabled={busy || playing} onClick={() => act({ action: "deal", coin, bet: bet.toString() })}>ディール</button>
-        <button className="go alt" disabled={busy || !playing} onClick={() => act({ action: "hit" })}>ヒット</button>
-        <button className="go alt" disabled={busy || !playing} onClick={() => act({ action: "stand" })}>スタンド</button>
-        <button className="go alt" disabled={busy || !playing || !v.canDouble} onClick={() => act({ action: "double" })}>ダブル</button>
-      </div>
-    </div>
+    <Shell betField={betField} msg={msg}
+      controls={playing && v.coin ? <div className="who">このゲームのベット：{fmt(v.stake!, v.coin)} {v.coin}</div> : undefined}
+      action={playing ? <div className="btn2">
+        <button className="go alt" disabled={busy} onClick={() => act({ action: "hit" })}>ヒット</button>
+        <button className="go alt" disabled={busy} onClick={() => act({ action: "stand" })}>スタンド</button>
+        <button className="go alt" disabled={busy || !v.canDouble} onClick={() => act({ action: "double" })}>ダブル</button>
+      </div> : <button className="go" disabled={busy} onClick={() => act({ action: "deal", coin, bet: bet.toString() })}>ディール</button>}
+      stage={<div className="stack felt">
+        <div className="hand"><h3>ディーラー <span className="num">{v.dealerValue ?? ""}</span></h3><div className="cards">{v.dealer?.map((c, i) => <PlayingCard key={i} card={c} />)}</div></div>
+        <div className="hand"><h3>あなた <span className="num">{v.playerValue ?? ""}</span></h3><div className="cards">{v.player?.map((c, i) => <PlayingCard key={i} card={c} />)}</div></div>
+        <p className="who" style={{ margin: 0 }}>ブラックジャックは3:2・ディーラーは17で止まる</p>
+      </div>}
+    />
   );
 }
