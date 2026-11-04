@@ -1,6 +1,8 @@
+import { BRAND_ACCENT, BRAND_MAIN } from "@/lib/brand";
+
 export const Brand = () => (
   <div className="brand">
-    Block<span>Lounge</span>
+    {BRAND_MAIN}<span>{BRAND_ACCENT}</span>
   </div>
 );
 export const DemoBadge = () => (

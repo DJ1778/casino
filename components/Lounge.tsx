@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "@/lib/api";
+import { BRAND } from "@/lib/brand";
 import { COINS, COIN_IDS, type Coin, fmt, parseUnits, toUsd } from "@/lib/coins";
 import Baccarat from "./Baccarat";
 import Blackjack from "./Blackjack";
@@ -185,7 +186,7 @@ export default function Lounge({ name, verifiedNow }: { name: string; verifiedNo
         </section>
 
         <FairPanel />
-        <p className="foot">Block Lounge はデモ用のゲームです。表示している BTC・ETH・USDT は練習用の残高で、入金・出金・換金はできません。</p>
+        <p className="foot">{BRAND} はデモ用のゲームです。表示している BTC・ETH・USDT は練習用の残高で、入金・出金・換金はできません。</p>
       </div>
     </div>
   );

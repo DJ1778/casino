@@ -1,4 +1,5 @@
 import "server-only";
+import { BRAND } from "./brand";
 
 /**
  * メール送信。RESEND_API_KEY があれば Resend の API で送り、
@@ -13,7 +14,7 @@ export async function sendMail(to: string, subject: string, text: string, html: 
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { authorization: `Bearer ${key}`, "content-type": "application/json" },
-    body: JSON.stringify({ from: process.env.EMAIL_FROM ?? "Block Lounge <onboarding@resend.dev>", to, subject, text, html }),
+    body: JSON.stringify({ from: process.env.EMAIL_FROM ?? `${BRAND} <onboarding@resend.dev>`, to, subject, text, html }),
   });
   if (!res.ok) throw new Error(`mail send failed: ${res.status} ${await res.text()}`);
 }
