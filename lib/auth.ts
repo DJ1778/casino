@@ -35,8 +35,9 @@ export async function currentUser() {
   return s.user;
 }
 
-export async function requireUser() {
+export async function requireUser(opts: { allowUnverified?: boolean } = {}) {
   const u = await currentUser();
   if (!u) throw new ApiError(401, "ログインしてください。");
+  if (!u.emailVerifiedAt && !opts.allowUnverified) throw new ApiError(403, "メールアドレスの確認がまだ済んでいません。届いたメールのリンクを開いてください。");
   return u;
 }

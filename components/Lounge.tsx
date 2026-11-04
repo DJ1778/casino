@@ -39,7 +39,7 @@ type Feed = { id: string; name: string; game: string; coin: Coin; stake: string;
 type LB = { name: string; netUsd: number; plays: number };
 const usd = (n: number) => `${n < 0 ? "−" : ""}$${Math.abs(n).toLocaleString("en-US", { maximumFractionDigits: 2 })}`;
 
-export default function Lounge({ name }: { name: string }) {
+export default function Lounge({ name, verifiedNow }: { name: string; verifiedNow?: boolean }) {
   const [wallets, setWallets] = useState<Wallets | null>(null);
   const [coin, setCoin] = useState<Coin>("BTC");
   const [walletOpen, setWalletOpen] = useState(false);
@@ -51,7 +51,7 @@ export default function Lounge({ name }: { name: string }) {
   const [feed, setFeed] = useState<Feed[]>([]);
   const [lb, setLb] = useState<LB[]>([]);
   const [bonusAt, setBonusAt] = useState(0);
-  const [note, setNote] = useState("");
+  const [note, setNote] = useState(verifiedNow ? "メールアドレスの確認が完了しました。デモ残高で遊べます。" : "");
   const [muted, setMutedState] = useState(false);
   useEffect(() => setMutedState(isMuted()), []);
   const walletRef = useRef<HTMLDivElement>(null);

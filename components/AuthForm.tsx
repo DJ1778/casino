@@ -54,7 +54,7 @@ export default function AuthForm({ mode }: { mode: "login" | "register" }) {
           {reg ? <>アカウントをお持ちの方は <Link href="/login">ログイン</Link></> : <>はじめての方は <Link href="/register">アカウントを作成</Link></>}
         </p>
       </form>
-      <p className="foot">登録すると 0.05 BTC・1.5 ETH・5,000 USDT のデモ残高が付与されます。入金・出金・換金はできません。</p>
+      <p className="foot">登録後、確認メールのリンクを開くと遊べるようになります。登録すると 0.05 BTC・1.5 ETH・5,000 USDT のデモ残高が付与されます。入金・出金・換金はできません。</p>
     </main>
   );
 }

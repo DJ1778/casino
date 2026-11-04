@@ -3,6 +3,8 @@ import { z } from "zod";
 import { createSession } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { ApiError, route } from "@/lib/http";
+import { MIN, assertUnder, clientIp, record } from "@/lib/ratelimit";
+import { sendVerification } from "@/lib/verify";
 import { startingWallets } from "@/lib/wallet";
 
 const body = z.object({
@@ -13,10 +15,15 @@ const body = z.object({
 
 export const POST = route(async (req) => {
   const { email, name, password } = body.parse(await req.json());
+  const ipKey = `register:ip:${clientIp(req)}`;
+  await assertUnder(ipKey, 5, 60 * MIN, "このネットワークからの登録が多すぎます。1時間ほど待ってからお試しください。");
   if (await prisma.user.findUnique({ where: { email } })) throw new ApiError(409, "このメールアドレスはすでに登録されています。");
+  await record(ipKey);
   const user = await prisma.user.create({
     data: { email, name, passwordHash: await bcrypt.hash(password, 10), wallets: { create: startingWallets() } },
   });
+  await sendVerification(req, user);
+  await record(`verifymail:${user.id}`);
   await createSession(user.id);
-  return { ok: true };
+  return { ok: true, verify: true };
 });

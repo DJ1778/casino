@@ -14,6 +14,7 @@ model User {
   name         String
   passwordHash String
   lastBonusAt  DateTime?
+  emailVerifiedAt DateTime?
   createdAt    DateTime  @default(now())
   wallets      Wallet[]
   sessions     Session[]
@@ -21,6 +22,7 @@ model User {
   games        ActiveGame[]
   seed         Seed?
   crashBets    CrashBet[]
+  emailTokens  EmailToken[]
 }
 
 model Session {
@@ -108,4 +110,22 @@ model CrashBet {
   user        User       @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([roundId, userId])
+}
+
+// メール確認リンクのトークン（DBにはハッシュだけを保存）
+model EmailToken {
+  tokenHash String   @id
+  userId    String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+// ログイン失敗・登録・確認メール送信の回数制限用の記録
+model RateEvent {
+  id        String   @id @default(cuid())
+  key       String
+  createdAt DateTime @default(now())
+
+  @@index([key, createdAt])
 }
