@@ -7,7 +7,7 @@ import { motionOn, pause } from "@/lib/motion";
 import { musicOn, playMusic, setMusicOn, stopMusic } from "@/lib/music";
 import { sfx, sfxResult } from "@/lib/sound";
 import Symbol, { FLAG_NAMES, Globe } from "./Flag";
-import type { Wallets } from "./types";
+import { beforePayout, type Wallets } from "./types";
 
 type Cell = { s: string; m?: number };
 type Win = { s: string; cells: number[]; pay: number };
@@ -72,7 +72,7 @@ export default function WorldBonanza({ coin, bet, setBet, wallets, update, onClo
     sfx("bet");
     try {
       const r = await api<Res>("/api/games/slots", { coin, bet: bet.toString(), ante: ante && !opts.buy, buy: opts.buy ?? null });
-      update(r.wallets);
+      update(beforePayout(r.wallets, coin, r.payout)); // 勝ち分は演出が終わってから反映
       const sup = r.buy === "super";
       let running = 0, fsLeft = r.freeAwarded;
       for (const sp of r.spins) {

@@ -14,3 +14,7 @@ export const tone = (stake: bigint | string, payout: bigint | string): "win" | "
   const s = BigInt(stake), p = BigInt(payout);
   return p > s ? "win" : p < s ? "lose" : "";
 };
+
+/** 演出が終わるまでは勝ち分を見せない：サーバーが返した最終残高から払い戻し分を引いた残高 */
+export const beforePayout = (w: Wallets, coin: Coin, payout: bigint | string | undefined | null): Wallets =>
+  ({ ...w, [coin]: (BigInt(w[coin]) - BigInt(payout ?? 0)).toString() });

@@ -8,7 +8,7 @@ import { sfxResult } from "@/lib/sound";
 import Dealer from "./Dealer";
 import PlayingCard from "./PlayingCard";
 import Shell from "./Shell";
-import { type GameProps, type Msg, tone } from "./types";
+import { beforePayout, type GameProps, type Msg, tone } from "./types";
 import { useDealSeq } from "./useDealSeq";
 
 type View = { status: "idle" | "playing" | "done"; player?: Card[]; dealer?: (Card | null)[]; playerValue?: number; dealerValue?: number;
@@ -47,7 +47,7 @@ export default function Blackjack({ coin, bet, betField, update }: GameProps) {
       const r = await api<View>("/api/games/blackjack", body);
       if (body.action === "deal") { setHoleOpen(false); setLine("カードをお配りします。"); setMsg({ text: "" }); }
       setV(r);
-      if (r.wallets) update(r.wallets);
+      if (r.wallets) update(r.status === "done" ? beforePayout(r.wallets, r.coin!, r.payout) : r.wallets);
       const np = r.player!.length - before.p, nd = r.dealer!.length - before.d;
       if (body.action === "deal") await seq.play(before, ["p", "d", "p", "d"]);
       else await seq.play(before, Array(np).fill("p"));

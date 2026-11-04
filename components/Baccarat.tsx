@@ -8,7 +8,7 @@ import { sfx, sfxResult } from "@/lib/sound";
 import Dealer from "./Dealer";
 import PlayingCard from "./PlayingCard";
 import Shell from "./Shell";
-import { type GameProps, type Msg, tone } from "./types";
+import { beforePayout, type GameProps, type Msg, tone } from "./types";
 import { useDealSeq } from "./useDealSeq";
 
 type Spot = "player" | "banker" | "tie";
@@ -34,7 +34,7 @@ export default function Baccarat({ coin, bet, betField, update }: GameProps) {
       const r = await api("/api/games/baccarat", {
         coin, bets: { player: bets.player.toString(), banker: bets.banker.toString(), tie: bets.tie.toString() },
       });
-      update(r.wallets);
+      update(beforePayout(r.wallets, coin, r.payout));
       setHands({ player: r.player, banker: r.banker, winner: null });
       setLine("ベットを締め切ります。カードをお配りします。");
       setMsg({ text: "" });
