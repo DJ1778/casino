@@ -22,3 +22,24 @@ export async function nextFloats(tx: Tx, userId: string, count: number): Promise
     floats.push(...floatsFromBytes(createHmac("sha256", s.serverSeed).update(hmacMessage(s.clientSeed, nonce, round)).digest()));
   return { floats: floats.slice(0, count), nonce, seedHash: sha256(s.serverSeed), clientSeed: s.clientSeed };
 }
+
+export type FairStream = { next: () => number; nonce: number; seedHash: string };
+
+/** ノンスを1つ進めて、必要なだけ乱数を取り出せるストリームを返す（スロットのように使う数が決まっていないゲーム用） */
+export async function nextStream(tx: Tx, userId: string): Promise<FairStream> {
+  const s = await tx.seed.upsert({
+    where: { userId },
+    create: { userId, serverSeed: newServerSeed(), clientSeed: newClientSeed(), nonce: 1 },
+    update: { nonce: { increment: 1 } },
+  });
+  const nonce = s.nonce - 1;
+  let buf: number[] = [], round = 0;
+  return {
+    nonce,
+    seedHash: sha256(s.serverSeed),
+    next() {
+      if (!buf.length) buf = floatsFromBytes(createHmac("sha256", s.serverSeed).update(hmacMessage(s.clientSeed, nonce, round++)).digest());
+      return buf.shift()!;
+    },
+  };
+}

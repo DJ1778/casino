@@ -9,6 +9,8 @@ import Crash from "./Crash";
 import { isMuted, setMuted, sfx } from "@/lib/sound";
 import { Brand, DemoBadge } from "./Brand";
 import Dice from "./Dice";
+import Holdem from "./Holdem";
+import { setMotion, useMotion } from "@/lib/motion";
 import FairPanel from "./FairPanel";
 import Limbo from "./Limbo";
 import Mines from "./Mines";
@@ -18,7 +20,7 @@ import { Field } from "./Shell";
 import Slots from "./Slots";
 import type { GameProps, Wallets } from "./types";
 
-type GameId = "crash" | "dice" | "limbo" | "mines" | "plinko" | "slots" | "baccarat" | "blackjack" | "poker";
+type GameId = "holdem" | "crash" | "dice" | "limbo" | "mines" | "plinko" | "slots" | "baccarat" | "blackjack" | "poker";
 const GROUPS: { title: string; games: { id: GameId; label: string; glyph: string; C: (p: GameProps) => React.ReactNode }[] }[] = [
   { title: "オリジナル", games: [
     { id: "crash", label: "クラッシュ", glyph: "↯", C: Crash },
@@ -31,7 +33,8 @@ const GROUPS: { title: string; games: { id: GameId; label: string; glyph: string
     { id: "slots", label: "スロット", glyph: "7", C: Slots },
     { id: "baccarat", label: "バカラ", glyph: "♦", C: Baccarat },
     { id: "blackjack", label: "ブラックジャック", glyph: "♠", C: Blackjack },
-    { id: "poker", label: "ポーカー", glyph: "♣", C: Poker },
+    { id: "holdem", label: "テキサスホールデム", glyph: "♥", C: Holdem },
+    { id: "poker", label: "ビデオポーカー", glyph: "♣", C: Poker },
   ] },
 ];
 const ALL = GROUPS.flatMap((g) => g.games);
@@ -54,6 +57,7 @@ export default function Lounge({ name, verifiedNow }: { name: string; verifiedNo
   const [bonusAt, setBonusAt] = useState(0);
   const [note, setNote] = useState(verifiedNow ? "メールアドレスの確認が完了しました。デモ残高で遊べます。" : "");
   const [muted, setMutedState] = useState(false);
+  const motion = useMotion();
   useEffect(() => setMutedState(isMuted()), []);
   const walletRef = useRef<HTMLDivElement>(null);
 
@@ -144,7 +148,7 @@ export default function Lounge({ name, verifiedNow }: { name: string; verifiedNo
               </div>
             )}
           </div>
-          <div className="hright"><button className="link" onClick={() => { setMuted(!muted); setMutedState(!muted); if (muted) sfx("win"); }} aria-pressed={!muted}>{muted ? "効果音：オフ" : "効果音：オン"}</button><DemoBadge /><span className="who">{name}</span><button className="link" onClick={logout}>ログアウト</button></div>
+          <div className="hright"><button className="link" onClick={() => setMotion(!motion)} aria-pressed={motion}>{motion ? "アニメ：オン" : "アニメ：オフ"}</button><button className="link" onClick={() => { setMuted(!muted); setMutedState(!muted); if (muted) sfx("win"); }} aria-pressed={!muted}>{muted ? "効果音：オフ" : "効果音：オン"}</button><DemoBadge /><span className="who">{name}</span><button className="link" onClick={logout}>ログアウト</button></div>
         </header>
 
         <nav className="mtabs" aria-label="ゲーム">

@@ -1,5 +1,6 @@
 /* レイアウト：左にゲーム一覧のサイドバー、右に「ベット操作｜ゲーム画面」と履歴。独自の暗いラウンジ配色（単一テーマ）。 */
 :root{
+  --d-skin:#f1c7a5; --d-hair:#2b1d18; --d-shirt:#f4f1ea; --d-vest:#151a21; --d-tie:#c0353d; --d-deck:#7c1f2a;
   --bg:#0b0f14; --side:#0e131a; --panel:#121820; --panel-2:#18202a; --line:#24303c;
   --felt:#0f2a24; --felt-2:#143a31;
   --fg:#e9eef2; --muted:#8b9aa8; --gold:#f2b84b; --gold-ink:#1b1206;
@@ -134,15 +135,8 @@ code{font-family:var(--mono);font-size:12px;overflow-wrap:anywhere;color:var(--f
 .hand{display:grid;gap:8px;min-width:0}
 .hand h3{margin:0;font-size:12px;letter-spacing:.08em;color:var(--muted);font-weight:600}
 .cards{display:flex;gap:8px;flex-wrap:wrap;min-height:96px}
-.card{width:64px;height:92px;border-radius:9px;background:#fbfaf6;color:#1a1f26;display:flex;flex-direction:column;justify-content:space-between;padding:6px 8px;font-family:var(--display);font-weight:800;box-shadow:0 4px 10px rgba(0,0,0,.35);animation:deal .25s ease-out;position:relative}
-.card.red{color:var(--red)}
-.card .s{font-size:26px;align-self:flex-end;line-height:1}
-.card.back{background:repeating-linear-gradient(45deg,var(--gold) 0 6px,#c4902f 6px 12px);border:3px solid #fbfaf6}
-@keyframes deal{from{transform:translateY(-12px);opacity:0}}
 .pk{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;max-width:420px;margin:0 auto;width:100%}
 .pk button{display:grid;gap:6px;justify-items:center}
-.pk .card{width:100%;max-width:72px;height:auto;aspect-ratio:64/92}
-.pk .held .card{box-shadow:0 0 0 3px var(--gold)}
 .holdtag{font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--gold);min-height:1.4em}
 .bac{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .spots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
@@ -189,7 +183,7 @@ table.bets td{padding:9px 6px;border-top:1px solid var(--line)}
   .fairgrid,.bac{grid-template-columns:1fr}
   .stage{padding:16px}
 }
-@media (prefers-reduced-motion:reduce){.card{animation:none}.marker{transition:none}}
+
 
 /* auto bet, crash */
 .seg{display:grid;grid-template-columns:1fr 1fr;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:3px}
@@ -210,3 +204,74 @@ table.bets td{padding:9px 6px;border-top:1px solid var(--line)}
 .prow{display:grid;grid-template-columns:1fr auto auto;gap:8px;font-size:12px;padding:5px 0;border-top:1px solid var(--line)}
 .prow span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 code.inline{display:inline;padding:1px 5px;font-size:11px}
+
+/* ---------- playing cards (3D) ---------- */
+.card3d{width:64px;height:92px;perspective:600px;flex:none}
+.card3d.small{width:48px;height:69px}
+.card3d .inner{position:relative;width:100%;height:100%;transform-style:preserve-3d}
+.card3d .face{position:absolute;inset:0;border-radius:9px;backface-visibility:hidden;box-shadow:0 4px 10px rgba(0,0,0,.35)}
+.card3d .back{background:repeating-linear-gradient(45deg,var(--gold) 0 6px,#c4902f 6px 12px);border:3px solid #fbfaf6;transform:rotateY(180deg)}
+.card3d .front{background:#fbfaf6;color:#1a1f26;display:flex;flex-direction:column;justify-content:space-between;padding:5px 7px;font-family:var(--display);font-weight:800}
+.card3d .front.red{color:var(--red)}
+.card3d .rk{display:grid;line-height:1;font-size:17px}.card3d .rk i{font-style:normal;font-size:12px}
+.card3d .s{font-size:26px;align-self:flex-end;line-height:1}
+.card3d.down .inner{transform:rotateY(180deg)}
+.card3d.down .front{visibility:hidden}
+.card3d.deal{animation:fly .5s cubic-bezier(.2,.8,.25,1) both}
+.card3d.deal:not(.down) .inner{animation:turn .5s ease-in-out both}
+.card3d.flip .inner{animation:turn .55s ease-in-out both}
+.card3d.hl .front{box-shadow:0 0 0 3px var(--gold),0 6px 16px rgba(242,184,75,.35)}
+@keyframes fly{from{transform:translate(var(--fx,0),-220px) rotate(-18deg) scale(.7);opacity:0}30%{opacity:1}to{transform:none}}
+@keyframes turn{0%,45%{transform:rotateY(180deg)}to{transform:rotateY(0)}}
+.pk .card3d{width:100%;max-width:72px;height:auto;aspect-ratio:64/92}
+.pk .held .card3d .front{box-shadow:0 0 0 3px var(--gold)}
+
+/* ---------- dealer ---------- */
+.table-live{position:relative;padding-top:8px}
+.dealer{display:grid;grid-template-columns:minmax(110px,170px) 1fr;align-items:end;gap:10px;margin:-6px -6px 0}
+.dealer-svg{width:100%;display:block}
+.dealer-svg .arm{transform-origin:150px 104px;transition:transform .2s}
+.dealer-svg .flying{opacity:0}
+.dealer-svg.dealing .arm{animation:dealarm .42s ease-in-out infinite}
+.dealer-svg.dealing .flying{animation:dealcard .42s ease-in-out infinite}
+@keyframes dealarm{0%,100%{transform:rotate(0)}50%{transform:rotate(-14deg) translateX(-6px)}}
+@keyframes dealcard{0%{opacity:1;transform:none}60%{opacity:1;transform:translate(10px,14px)}100%{opacity:0;transform:translate(16px,24px)}}
+.bubble{position:relative;align-self:center;background:#fbfaf6;color:#1a1f26;border-radius:12px;padding:9px 12px;font-size:13px;font-weight:600;line-height:1.45;max-width:340px;box-shadow:0 4px 12px rgba(0,0,0,.3)}
+.bubble::before{content:"";position:absolute;left:-7px;top:50%;margin-top:-7px;border:7px solid transparent;border-right-color:#fbfaf6;border-left:0}
+.bubble b{display:block;font-size:11px;color:#7c1f2a;letter-spacing:.06em}
+.hand.board .cards{justify-content:flex-start}
+.paytable.left{justify-content:flex-start;display:grid;gap:4px}
+@media (max-width:520px){.dealer{grid-template-columns:96px 1fr}.card3d{width:52px;height:75px}.card3d .s{font-size:20px}.card3d .rk{font-size:14px}}
+
+/* ---------- bonanza slot ---------- */
+.bonanza{display:grid;gap:10px}
+.bz-top{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;min-height:22px}
+.bz-win{color:var(--gold);font-weight:700}
+.bz-grid{position:relative;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;padding:10px;border-radius:16px;
+  background:radial-gradient(120% 100% at 50% 0%,#1d2a3a,#0d141c);border:1px solid var(--line);overflow:hidden}
+.bz-cell{position:relative;aspect-ratio:1;max-width:100%;border-radius:12px;display:grid;place-items:center;font-family:var(--display);font-weight:800;
+  font-size:clamp(20px,4.6vw,34px);color:#fff;box-shadow:inset 0 -4px 0 rgba(0,0,0,.25),inset 0 3px 0 rgba(255,255,255,.18);
+  animation:fall .42s cubic-bezier(.3,1.25,.6,1) both;--sh:0}
+.bz-cell span{text-shadow:0 2px 0 rgba(0,0,0,.25)}
+.bz-cell b{position:absolute;bottom:3px;left:0;right:0;text-align:center;font-size:clamp(9px,1.8vw,12px);color:#fff}
+.bz-cell small{position:absolute;bottom:2px;font-size:7px;letter-spacing:.08em;opacity:.85}
+.bz-cell.hit{animation:pulse .5s ease-in-out infinite alternate;z-index:1}
+.bz-cell.gone{animation:pop .26s ease-in forwards}
+@keyframes fall{from{transform:translateY(calc(var(--sh) * -112%))}to{transform:none}}
+@keyframes pulse{from{transform:scale(1);filter:brightness(1)}to{transform:scale(1.1);filter:brightness(1.35)}}
+@keyframes pop{to{transform:scale(.2);opacity:0}}
+.s-b{background:linear-gradient(#ffcf5a,#e09412)}.s-k{background:linear-gradient(#b07cff,#6b3fd1)}.s-e{background:linear-gradient(#7fb2ff,#3c6fd6)}
+.s-t{background:linear-gradient(#ffe680,#d8b228);color:#5a4300}.s-h{background:linear-gradient(#ff7b8a,#d23a4f)}.s-q{background:linear-gradient(#57e0c8,#1b9c86)}
+.s-r{background:linear-gradient(#8de46a,#3f9c2a)}.s-c{background:linear-gradient(#ffaa66,#d9692a)}.s-d{background:linear-gradient(#ff9ad8,#c94d9e)}
+.s-s{background:radial-gradient(circle,#fff5c4,#f2b84b 55%,#b0701a);color:#5a2a00}
+.s-x{background:radial-gradient(circle,#ff6b6b,#9b1d2a);border:2px solid var(--gold)}
+.bz-banner{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--display);font-weight:800;font-size:clamp(34px,8vw,64px);
+  color:var(--gold);text-shadow:0 4px 20px rgba(0,0,0,.8);background:rgba(5,8,12,.45);animation:bannerin .35s ease-out both;z-index:3}
+.bz-banner.max{color:#fff;background:radial-gradient(circle,rgba(242,184,75,.55),rgba(5,8,12,.75))}
+@keyframes bannerin{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+.mini-sym{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:6px;font-style:normal;font-weight:800;color:#fff;font-size:12px;vertical-align:middle}
+.bz-pay{font-size:12px}
+.practice{font-size:12px;line-height:1.5;color:var(--fg);background:rgba(242,184,75,.1);border:1px solid rgba(242,184,75,.4);border-radius:10px;padding:8px 10px}
+
+/* アニメーションオフ */
+[data-motion="off"] *,[data-motion="off"] *::before,[data-motion="off"] *::after{animation:none!important;transition:none!important}

@@ -63,7 +63,7 @@ export default function Poker({ coin, bet, betField, update }: GameProps) {
           {(hand ?? Array(5).fill(null)).map((c: Card | null, i: number) => (
             <button key={i} className={holds[i] && phase === "holding" ? "held" : ""} disabled={phase !== "holding" || busy}
               onClick={() => setHolds((h) => h.map((x, j) => (j === i ? !x : x)))} aria-pressed={holds[i]}>
-              <PlayingCard card={c} />
+              <PlayingCard key={c ? `${c.r}${c.s}` : "n"} card={c} delay={c ? i * 110 : 0} />
               <span className="holdtag">{phase === "holding" && holds[i] ? "HOLD" : ""}</span>
             </button>
           ))}
