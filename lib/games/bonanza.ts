@@ -39,16 +39,25 @@ function pickWeighted<T>(r: number, items: [T, number][]): T {
 }
 const SYM_W: [Sym, number][] = [...PAYS.map(([s, w]) => [s, w] as [Sym, number]), ["S", SCATTER_W]];
 
-function newCell(next: () => number, free: boolean): Cell {
-  if (free && next() < BOMB_CHANCE) return { s: "X", m: pickWeighted(next(), BOMBS) };
-  return { s: pickWeighted(next(), SYM_W) };
+export type Mode = { ante: boolean; superFs: boolean };
+const SYM_W_ANTE: [Sym, number][] = [...PAYS.map(([s, w]) => [s, w] as [Sym, number]), ["S", SCATTER_W * 1.22]];
+
+function newCell(next: () => number, free: boolean, mode: Mode = { ante: false, superFs: false }): Cell {
+  if (free) {
+    const chance = mode.superFs ? BOMB_CHANCE * 3.4 : BOMB_CHANCE;
+    if (next() < chance) {
+      const pool = mode.superFs ? BOMBS.filter(([v]) => v >= 5) : BOMBS;
+      return { s: "X", m: pickWeighted(next(), pool) };
+    }
+  }
+  return { s: pickWeighted(next(), !free && mode.ante ? SYM_W_ANTE : SYM_W) };
 }
 
 export type Win = { s: Sym; cells: number[]; pay: number };
 export type Step = { grid: Cell[]; wins: Win[] };
 export type Spin = { steps: Step[]; base: number; bombs: number; mult: number; win: number; scatters: number; scatterPay: number };
 
-function tumbleSpin(next: () => number, free: boolean, grid: Cell[]): Spin {
+function tumbleSpin(next: () => number, free: boolean, grid: Cell[], mode: Mode): Spin {
   const steps: Step[] = [];
   let base = 0;
   for (;;) {
@@ -69,7 +78,7 @@ function tumbleSpin(next: () => number, free: boolean, grid: Cell[]): Spin {
     for (let c = 0; c < COLS; c++) {
       const keep: Cell[] = [];
       for (let r = ROWS - 1; r >= 0; r--) { const i = r * COLS + c; if (!removed.has(i)) keep.push(grid[i]); }
-      for (let r = ROWS - 1, k = 0; r >= 0; r--, k++) ng[r * COLS + c] = k < keep.length ? keep[k] : newCell(next, free);
+      for (let r = ROWS - 1, k = 0; r >= 0; r--, k++) ng[r * COLS + c] = k < keep.length ? keep[k] : newCell(next, free, mode);
     }
     grid = ng;
   }
@@ -82,30 +91,52 @@ function tumbleSpin(next: () => number, free: boolean, grid: Cell[]): Spin {
 
 const round2 = (x: number) => Math.round(x * 100) / 100;
 
-export function playBonanza(next: () => number) {
+/** 購入できる機能：ベットに対する価格の倍率 */
+export const BUY_COST = { fs: 100, super: 500 } as const;
+export type Buy = keyof typeof BUY_COST;
+
+function shuffledIdx(next: () => number) {
+  const idx = Array.from({ length: CELLS }, (_, i) => i);
+  for (let i = idx.length - 1; i > 0; i--) { const j = Math.floor(next() * (i + 1)); [idx[i], idx[j]] = [idx[j], idx[i]]; }
+  return idx;
+}
+/** カンスト演出用の盤面：日本の国旗12個と10000倍ボム */
+function maxWinGrid(next: () => number, grid: Cell[]): Cell[] {
+  const idx = shuffledIdx(next);
+  const g = grid.map((c) => (c.s === "S" ? { s: "D" as Sym } : c));
+  idx.slice(0, 12).forEach((i) => (g[i] = { s: "B" }));
+  g[idx[12]] = { s: "X", m: 10000 };
+  return g;
+}
+
+export function playBonanza(next: () => number, opts: { ante?: boolean; buy?: Buy | null } = {}) {
+  const buy = opts.buy ?? null;
+  const mode: Mode = { ante: !!opts.ante && !buy, superFs: buy === "super" };
   const forced = next() < MAX_WIN_CHANCE;
-  let grid: Cell[] = Array.from({ length: CELLS }, () => newCell(next, false));
-  if (forced) {
-    // カンスト演出：ビットコイン12個と10000倍ボムを配置
-    const idx = Array.from({ length: CELLS }, (_, i) => i);
-    for (let i = idx.length - 1; i > 0; i--) { const j = Math.floor(next() * (i + 1)); [idx[i], idx[j]] = [idx[j], idx[i]]; }
-    idx.slice(0, 12).forEach((i) => (grid[i] = { s: "B" }));
-    grid[idx[12]] = { s: "X", m: 10000 };
-    grid = grid.map((c) => (c.s === "S" ? { s: "D" } : c));
-  }
+  let grid: Cell[] = Array.from({ length: CELLS }, () => newCell(next, false, mode));
+  if (buy) {
+    // 購入時はスキャッター4個を確定で配置
+    grid = grid.map((c) => (c.s === "S" ? { s: "D" as Sym } : c));
+    shuffledIdx(next).slice(0, 4).forEach((i) => (grid[i] = { s: "S" }));
+  } else if (forced) grid = maxWinGrid(next, grid);
   let total = 0;
   const spins: (Spin & { free: boolean; fsMult: number })[] = [];
-  const base = tumbleSpin(next, false, grid);
+  const base = tumbleSpin(next, false, grid, mode);
   base.mult = base.bombs > 0 ? base.bombs : 1;
   base.win = round2(base.base * base.mult + base.scatterPay);
   total += base.win;
   spins.push({ ...base, free: false, fsMult: base.mult });
   let freeLeft = base.scatters >= 4 ? 10 : 0;
   const freeAwarded = freeLeft;
-  let fsMult = 0;
+  // 購入したフリースピンでのカンスト演出は、フリースピンのどこか1回で起きる
+  const forcedFsAt = forced && buy ? Math.floor(next() * 10) : -1;
+  let fsMult = 0, n = 0;
   while (freeLeft > 0 && total < MAX_WIN) {
     freeLeft--;
-    const s = tumbleSpin(next, true, Array.from({ length: CELLS }, () => newCell(next, true)));
+    let g = Array.from({ length: CELLS }, () => newCell(next, true, mode));
+    if (n === forcedFsAt) g = maxWinGrid(next, g);
+    n++;
+    const s = tumbleSpin(next, true, g, mode);
     if (s.base > 0 && s.bombs > 0) fsMult += s.bombs;
     s.mult = s.base > 0 && fsMult > 0 ? fsMult : 1;
     s.win = round2(s.base * s.mult + s.scatterPay);
@@ -114,5 +145,5 @@ export function playBonanza(next: () => number) {
     spins.push({ ...s, free: true, fsMult });
   }
   const capped = total >= MAX_WIN;
-  return { spins, total: round2(Math.min(total, MAX_WIN)), capped, freeAwarded, forced };
+  return { spins, total: round2(Math.min(total, MAX_WIN)), capped, freeAwarded, forced, buy, ante: mode.ante };
 }

@@ -1,11 +1,13 @@
 "use client";
 // 音声ファイルを使わず Web Audio で鳴らす短い効果音。ブラウザの仕様上、最初のクリック以降に鳴る。
-type Kind = "bet" | "win" | "bigwin" | "lose" | "tick" | "gem" | "boom" | "card" | "cashout";
+type Kind = "bet" | "win" | "bigwin" | "lose" | "tick" | "gem" | "boom" | "card" | "cashout" | "scatter" | "drop" | "bomb";
 let ctx: AudioContext | null = null;
 let muted = false;
 try { muted = localStorage.getItem("bl.muted") === "1"; } catch {}
 
 export const isMuted = () => muted;
+/** BGM などほかのモジュールと AudioContext を共有する */
+export function getCtx() { ctx ??= new AudioContext(); if (ctx.state === "suspended") void ctx.resume(); return ctx; }
 export function setMuted(m: boolean) { muted = m; try { localStorage.setItem("bl.muted", m ? "1" : "0"); } catch {} }
 
 function tone(freq: number, at: number, dur: number, type: OscillatorType = "sine", gain = 0.12, slideTo?: number) {
@@ -36,6 +38,9 @@ export function sfx(kind: Kind) {
       case "cashout": tone(523, 0, 0.08, "triangle"); tone(784, 0.07, 0.08, "triangle"); tone(1046, 0.14, 0.18, "triangle"); break;
       case "bigwin": [523, 659, 784, 1046, 1318].forEach((f, i) => tone(f, i * 0.07, 0.2, "triangle", 0.1)); break;
       case "lose": tone(220, 0, 0.18, "sawtooth", 0.05, 140); break;
+      case "scatter": [784, 988, 1175, 1568].forEach((f, i) => tone(f, i * 0.06, 0.25, "sine", 0.09)); break;
+      case "drop": tone(180, 0, 0.06, "triangle", 0.05, 120); break;
+      case "bomb": tone(90, 0, 0.3, "sawtooth", 0.08, 50); [1046, 1318, 1568].forEach((f, i) => tone(f, 0.08 + i * 0.05, 0.2, "triangle", 0.08)); break;
       case "boom": tone(120, 0, 0.35, "sawtooth", 0.12, 40); tone(60, 0, 0.4, "square", 0.06, 30); break;
     }
   } catch {}
