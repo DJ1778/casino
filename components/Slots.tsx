@@ -2,6 +2,8 @@
 import { useRef, useState } from "react";
 import { api } from "@/lib/api";
 import { fmt } from "@/lib/coins";
+import { sfx, sfxResult } from "@/lib/sound";
+import { type RoundResult, useAutoBet } from "./useAutoBet";
 import Shell from "./Shell";
 import { type GameProps, type Msg, tone } from "./types";
 
@@ -16,17 +18,19 @@ export default function Slots({ coin, bet, betField, update }: GameProps) {
   const timer = useRef<ReturnType<typeof setInterval>>(undefined);
   const busy = spinning.some(Boolean);
 
-  async function spin() {
+  async function spin(b: bigint = bet): Promise<RoundResult> {
     setHit(false);
     setSpinning([true, true, true]);
     setMsg({ text: "回転中…" });
+    sfx("bet");
     timer.current = setInterval(() => setReels((r) => r.map(() => SYMS[Math.floor(Math.random() * SYMS.length)])), 70);
     try {
-      const r = await api("/api/games/slots", { coin, bet: bet.toString() });
+      const r = await api("/api/games/slots", { coin, bet: b.toString() });
       await new Promise((ok) => setTimeout(ok, 500));
       for (let i = 0; i < 3; i++) {
         await new Promise((ok) => setTimeout(ok, 300));
         setSpinning((s) => s.map((v, j) => (j === i ? false : v)));
+        sfx("tick");
         setReels((cur) => cur.map((v, j) => (j <= i ? r.reels[j] : v)));
         if (i === 2) clearInterval(timer.current);
       }
@@ -35,16 +39,21 @@ export default function Slots({ coin, bet, betField, update }: GameProps) {
       const net = BigInt(r.payout) - BigInt(r.stake);
       setMsg({ text: `${r.label}：${net > 0n ? "+" : ""}${fmt(net, coin)} ${coin}`, tone: tone(r.stake, r.payout) });
       update(r.wallets, true);
+      sfxResult(r.stake, r.payout);
+      return { stake: BigInt(r.stake), payout: BigInt(r.payout) };
     } catch (e) {
       clearInterval(timer.current);
       setSpinning([false, false, false]);
       setMsg({ text: (e as Error).message, tone: "lose" });
+      return null;
     }
   }
+  const auto = useAutoBet(coin, bet, spin, <button className="go" onClick={() => spin()} disabled={busy}>スピン</button>);
 
   return (
     <Shell betField={betField} msg={msg}
-      action={<button className="go" onClick={spin} disabled={busy}>スピン</button>}
+      controls={<>{auto.tabs}{auto.fields}</>}
+      action={auto.button}
       stage={<div className="stack">
         <div className="reels">
           {reels.map((s, i) => <div key={i} className={`reel ${spinning[i] ? "spin" : ""} ${hit ? "hit" : ""}`}>{s}</div>)}

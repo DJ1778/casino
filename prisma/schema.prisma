@@ -3,8 +3,9 @@ generator client {
 }
 
 datasource db {
-  provider = "sqlite"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
 }
 
 model User {
@@ -19,6 +20,7 @@ model User {
   plays        Play[]
   games        ActiveGame[]
   seed         Seed?
+  crashBets    CrashBet[]
 }
 
 model Session {
@@ -78,4 +80,32 @@ model Seed {
   prevClientSeed String?
   prevNonce      Int?
   user           User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+// クラッシュ：全員共通のラウンド。倍率は startAt からの経過時間で決まり、crashPoint に達した時点で終了
+model CrashRound {
+  id         Int        @id @default(autoincrement())
+  prevId     Int        @unique // 直前のラウンドID（同時アクセスで二重に作られないように）
+  serverSeed String
+  seedHash   String
+  crashPoint Float
+  startAt    DateTime
+  endAt      DateTime
+  settled    Boolean    @default(false)
+  bets       CrashBet[]
+}
+
+model CrashBet {
+  id          String     @id @default(cuid())
+  roundId     Int
+  userId      String
+  coin        String
+  stake       BigInt
+  autoCashout Float?
+  cashedAt    Float?
+  payout      BigInt?
+  round       CrashRound @relation(fields: [roundId], references: [id], onDelete: Cascade)
+  user        User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([roundId, userId])
 }

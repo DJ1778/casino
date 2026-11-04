@@ -190,3 +190,23 @@ table.bets td{padding:9px 6px;border-top:1px solid var(--line)}
   .stage{padding:16px}
 }
 @media (prefers-reduced-motion:reduce){.card{animation:none}.marker{transition:none}}
+
+/* auto bet, crash */
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:3px}
+.seg button{padding:7px;border-radius:7px;font-weight:600;color:var(--muted)}
+.seg button[aria-selected="true"]{background:var(--panel-2);color:var(--fg)}
+.rule{display:grid;grid-template-columns:auto auto 1fr;gap:6px}
+.rule>button{background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:0 10px;font-size:13px;font-weight:600;color:var(--muted)}
+.rule>button.on{color:var(--fg);border-color:var(--gold)}
+.trio.two{grid-template-columns:1fr 1fr}
+.chk{display:inline-flex;gap:4px;align-items:center;cursor:pointer}
+.crash{display:grid;gap:12px}
+.crashbox{position:relative;background:var(--bg);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.crashbox canvas{width:100%;aspect-ratio:1.7;display:block;max-width:100%}
+.crashnum{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;font-size:clamp(40px,8vw,72px);font-weight:600;pointer-events:none;text-shadow:0 2px 12px rgba(0,0,0,.6)}
+.crashnum small{font-size:13px;color:var(--muted);font-family:var(--body);letter-spacing:.06em}
+.crashnum.l{color:var(--lose)}
+.players{display:grid;gap:4px;max-height:220px;overflow-y:auto}
+.prow{display:grid;grid-template-columns:1fr auto auto;gap:8px;font-size:12px;padding:5px 0;border-top:1px solid var(--line)}
+.prow span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+code.inline{display:inline;padding:1px 5px;font-size:11px}

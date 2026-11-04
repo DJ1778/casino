@@ -4,6 +4,7 @@ import { api } from "@/lib/api";
 import type { Card } from "@/lib/card";
 import { type Coin, fmt } from "@/lib/coins";
 import PlayingCard from "./PlayingCard";
+import { sfx, sfxResult } from "@/lib/sound";
 import Shell from "./Shell";
 import { type GameProps, type Msg, tone } from "./types";
 
@@ -24,7 +25,9 @@ export default function Blackjack({ coin, bet, betField, update }: GameProps) {
     try {
       const r = await api<View>("/api/games/blackjack", body);
       setV(r);
+      sfx("card");
       if (r.status === "done") {
+        sfxResult(r.stake!, r.payout!);
         const c = r.coin!;
         const net = BigInt(r.payout!) - BigInt(r.stake!);
         setMsg({ text: `${r.resultLabel}：${net > 0n ? "+" : ""}${fmt(net, c)} ${c}`, tone: tone(r.stake!, r.payout!) });

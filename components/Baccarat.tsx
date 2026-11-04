@@ -4,6 +4,7 @@ import { api } from "@/lib/api";
 import type { Card } from "@/lib/card";
 import { fmt } from "@/lib/coins";
 import PlayingCard from "./PlayingCard";
+import { sfx, sfxResult } from "@/lib/sound";
 import Shell from "./Shell";
 import { type GameProps, type Msg, tone } from "./types";
 
@@ -33,6 +34,8 @@ export default function Baccarat({ coin, bet, betField, update }: GameProps) {
       const net = BigInt(r.payout) - BigInt(r.stake);
       setMsg({ text: `${name}の勝ち（${r.playerTotal} 対 ${r.bankerTotal}）：${net > 0n ? "+" : ""}${fmt(net, coin)} ${coin}`, tone: tone(r.stake, r.payout) });
       update(r.wallets, true);
+      sfx("card");
+      setTimeout(() => sfxResult(r.stake, r.payout), 250);
     } catch (e) {
       setMsg({ text: (e as Error).message, tone: "lose" });
     }

@@ -4,6 +4,8 @@ import { api } from "@/lib/api";
 import { COINS, COIN_IDS, type Coin, fmt, parseUnits, toUsd } from "@/lib/coins";
 import Baccarat from "./Baccarat";
 import Blackjack from "./Blackjack";
+import Crash from "./Crash";
+import { isMuted, setMuted, sfx } from "@/lib/sound";
 import { Brand, DemoBadge } from "./Brand";
 import Dice from "./Dice";
 import FairPanel from "./FairPanel";
@@ -15,9 +17,10 @@ import { Field } from "./Shell";
 import Slots from "./Slots";
 import type { GameProps, Wallets } from "./types";
 
-type GameId = "dice" | "limbo" | "mines" | "plinko" | "slots" | "baccarat" | "blackjack" | "poker";
+type GameId = "crash" | "dice" | "limbo" | "mines" | "plinko" | "slots" | "baccarat" | "blackjack" | "poker";
 const GROUPS: { title: string; games: { id: GameId; label: string; glyph: string; C: (p: GameProps) => React.ReactNode }[] }[] = [
   { title: "オリジナル", games: [
+    { id: "crash", label: "クラッシュ", glyph: "↯", C: Crash },
     { id: "dice", label: "ダイス", glyph: "⚄", C: Dice },
     { id: "limbo", label: "リンボ", glyph: "↗", C: Limbo },
     { id: "mines", label: "マインズ", glyph: "◆", C: Mines },
@@ -49,6 +52,8 @@ export default function Lounge({ name }: { name: string }) {
   const [lb, setLb] = useState<LB[]>([]);
   const [bonusAt, setBonusAt] = useState(0);
   const [note, setNote] = useState("");
+  const [muted, setMutedState] = useState(false);
+  useEffect(() => setMutedState(isMuted()), []);
   const walletRef = useRef<HTMLDivElement>(null);
 
   const refreshLists = useCallback(() => {
@@ -66,7 +71,7 @@ export default function Lounge({ name }: { name: string }) {
     return () => { clearInterval(t); document.removeEventListener("click", close); };
   }, [refreshLists]);
 
-  const update = useCallback((w: Wallets, settled?: boolean) => { if (w) setWallets(w); if (settled) refreshLists(); }, [refreshLists]);
+  const update = useCallback((w: Wallets | null, settled?: boolean) => { if (w) setWallets(w); if (settled) refreshLists(); }, [refreshLists]);
   function pickGame(g: GameId) { setGame(g); try { localStorage.setItem("bl.game", g); } catch {} }
   function chooseCoin(c: Coin) { setCoin(c); setBetText(fmt(bets[c], c)); setWalletOpen(false); }
   function setBet(u: bigint) {
@@ -138,7 +143,7 @@ export default function Lounge({ name }: { name: string }) {
               </div>
             )}
           </div>
-          <div className="hright"><DemoBadge /><span className="who">{name}</span><button className="link" onClick={logout}>ログアウト</button></div>
+          <div className="hright"><button className="link" onClick={() => { setMuted(!muted); setMutedState(!muted); if (muted) sfx("win"); }} aria-pressed={!muted}>{muted ? "効果音：オフ" : "効果音：オン"}</button><DemoBadge /><span className="who">{name}</span><button className="link" onClick={logout}>ログアウト</button></div>
         </header>
 
         <nav className="mtabs" aria-label="ゲーム">

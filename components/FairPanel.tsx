@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
 import {
-  PLINKO_TABLE, diceRoll, floatsFromBytes, floatsNeeded, hmacMessage, limboResult, minePositions, plinkoPath, slotReels, type PlinkoRows,
+  PLINKO_TABLE, crashPointFrom, diceRoll, floatsFromBytes, floatsNeeded, hmacMessage, limboResult, minePositions, plinkoPath, slotReels, type PlinkoRows,
 } from "@/lib/fair-shared";
 
 type FairState = { serverSeedHash: string; clientSeed: string; nonce: number;
@@ -41,6 +41,7 @@ export default function FairPanel() {
     let result = "";
     if (vf.game === "dice") result = `ダイスの出目 ${diceRoll(fl[0]).toFixed(2)}`;
     if (vf.game === "limbo") result = `リンボ ${limboResult(fl[0]).toFixed(2)}×`;
+    if (vf.game === "crash") result = `クラッシュ地点 ${crashPointFrom((await floatsWeb(vf.serverSeed, "crash", n, 1))[0]).toFixed(2)}×（ノンス欄にラウンド番号を入れてください）`;
     if (vf.game === "slots") result = `スロット ${slotReels(fl).join(" ")}`;
     if (vf.game === "mines") result = `地雷の位置（1〜25）：${minePositions(fl, Number(vf.opt)).map((x) => x + 1).join(", ")}`;
     if (vf.game === "plinko") {
@@ -80,7 +81,7 @@ export default function FairPanel() {
             <label className="kv" htmlFor="vf-nonce"><span>ノンス</span><div className="betin"><input id="vf-nonce" inputMode="numeric" value={vf.nonce} onChange={(e) => setVf({ ...vf, nonce: e.target.value })} /></div></label>
             <label className="kv" htmlFor="vf-game"><span>ゲーム</span>
               <select id="vf-game" className="sel" value={vf.game} onChange={(e) => setVf({ ...vf, game: e.target.value, opt: e.target.value === "plinko" ? "12" : "3" })}>
-                <option value="dice">ダイス</option><option value="limbo">リンボ</option><option value="mines">マインズ</option><option value="plinko">プリンコ</option><option value="slots">スロット</option>
+                <option value="dice">ダイス</option><option value="limbo">リンボ</option><option value="mines">マインズ</option><option value="plinko">プリンコ</option><option value="slots">スロット</option><option value="crash">クラッシュ</option>
               </select></label>
             {(vf.game === "mines" || vf.game === "plinko") && (
               <label className="kv" htmlFor="vf-opt"><span>{vf.game === "mines" ? "地雷の数" : "段数"}</span><div className="betin"><input id="vf-opt" inputMode="numeric" value={vf.opt} onChange={(e) => setVf({ ...vf, opt: e.target.value })} /></div></label>

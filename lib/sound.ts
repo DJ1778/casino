@@ -1,0 +1,48 @@
+"use client";
+// 音声ファイルを使わず Web Audio で鳴らす短い効果音。ブラウザの仕様上、最初のクリック以降に鳴る。
+type Kind = "bet" | "win" | "bigwin" | "lose" | "tick" | "gem" | "boom" | "card" | "cashout";
+let ctx: AudioContext | null = null;
+let muted = false;
+try { muted = localStorage.getItem("bl.muted") === "1"; } catch {}
+
+export const isMuted = () => muted;
+export function setMuted(m: boolean) { muted = m; try { localStorage.setItem("bl.muted", m ? "1" : "0"); } catch {} }
+
+function tone(freq: number, at: number, dur: number, type: OscillatorType = "sine", gain = 0.12, slideTo?: number) {
+  const c = ctx!;
+  const o = c.createOscillator(), g = c.createGain();
+  o.type = type;
+  o.frequency.setValueAtTime(freq, c.currentTime + at);
+  if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, c.currentTime + at + dur);
+  g.gain.setValueAtTime(0.0001, c.currentTime + at);
+  g.gain.exponentialRampToValueAtTime(gain, c.currentTime + at + 0.01);
+  g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + at + dur);
+  o.connect(g).connect(c.destination);
+  o.start(c.currentTime + at);
+  o.stop(c.currentTime + at + dur + 0.02);
+}
+
+export function sfx(kind: Kind) {
+  if (muted || typeof window === "undefined") return;
+  try {
+    ctx ??= new AudioContext();
+    if (ctx.state === "suspended") void ctx.resume();
+    switch (kind) {
+      case "bet": tone(320, 0, 0.07, "triangle", 0.08); break;
+      case "tick": tone(1400, 0, 0.03, "square", 0.025); break;
+      case "card": tone(900, 0, 0.04, "triangle", 0.05, 500); break;
+      case "gem": tone(880, 0, 0.09, "sine", 0.1); tone(1320, 0.06, 0.12, "sine", 0.08); break;
+      case "win": tone(660, 0, 0.1, "triangle"); tone(990, 0.09, 0.16, "triangle"); break;
+      case "cashout": tone(523, 0, 0.08, "triangle"); tone(784, 0.07, 0.08, "triangle"); tone(1046, 0.14, 0.18, "triangle"); break;
+      case "bigwin": [523, 659, 784, 1046, 1318].forEach((f, i) => tone(f, i * 0.07, 0.2, "triangle", 0.1)); break;
+      case "lose": tone(220, 0, 0.18, "sawtooth", 0.05, 140); break;
+      case "boom": tone(120, 0, 0.35, "sawtooth", 0.12, 40); tone(60, 0, 0.4, "square", 0.06, 30); break;
+    }
+  } catch {}
+}
+
+/** 損益に応じた結果音 */
+export function sfxResult(stake: bigint | string, payout: bigint | string) {
+  const s = BigInt(stake), p = BigInt(payout);
+  sfx(p >= s * 10n ? "bigwin" : p > s ? "win" : p < s ? "lose" : "tick");
+}

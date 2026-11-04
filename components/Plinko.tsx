@@ -3,6 +3,8 @@ import { useEffect, useRef, useState } from "react";
 import { api } from "@/lib/api";
 import { fmt } from "@/lib/coins";
 import { PLINKO_TABLE, type PlinkoRisk, type PlinkoRows } from "@/lib/fair-shared";
+import { sfx, sfxResult } from "@/lib/sound";
+import { type RoundResult, useAutoBet } from "./useAutoBet";
 import Shell, { Field } from "./Shell";
 import { type GameProps, type Msg, tone } from "./types";
 
@@ -54,36 +56,46 @@ export default function Plinko({ coin, bet, betField, update }: GameProps) {
     return () => cancelAnimationFrame(raf);
   }, [rows]);
 
-  async function drop() {
+  async function drop(b: bigint = bet, wait = false): Promise<RoundResult> {
     setInFlight((n) => n + 1);
+    sfx("bet");
     try {
-      const r = await api("/api/games/plinko", { coin, bet: bet.toString(), rows, risk });
+      const r = await api("/api/games/plinko", { coin, bet: b.toString(), rows, risk });
       balls.current.push({ path: r.path, bin: r.bin, t0: performance.now() });
-      setTimeout(() => {
+      const land = new Promise<void>((ok) => setTimeout(() => {
         const net = BigInt(r.payout) - BigInt(r.stake);
         setMsg({ text: `${r.mult}×：${net > 0n ? "+" : ""}${fmt(net, coin)} ${coin}`, tone: tone(r.stake, r.payout) });
         update(r.wallets, true);
-      }, (rows + 1) * STEP_MS);
+        sfxResult(r.stake, r.payout);
+        ok();
+      }, (rows + 1) * STEP_MS));
+      setInFlight((n) => n - 1);
+      if (wait) await land;
+      return { stake: BigInt(r.stake), payout: BigInt(r.payout) };
     } catch (e) { setMsg({ text: (e as Error).message, tone: "lose" }); }
     setInFlight((n) => n - 1);
+    return null;
   }
+  const auto = useAutoBet(coin, bet, (b) => drop(b, true), <button className="go" onClick={() => drop()} disabled={inFlight > 3}>ボールを落とす</button>);
 
   const heat = (m: number) => (m >= 10 ? "h3" : m >= 2 ? "h2" : m >= 1 ? "h1" : "h0");
   return (
     <Shell betField={betField} msg={msg}
       controls={<>
+        {auto.tabs}
         <Field label="リスク">
-          <select id="plinko-risk" className="sel" value={risk} onChange={(e) => setRisk(e.target.value as PlinkoRisk)}>
+          <select id="plinko-risk" className="sel" disabled={auto.running} value={risk} onChange={(e) => setRisk(e.target.value as PlinkoRisk)}>
             <option value="low">低</option><option value="medium">中</option><option value="high">高</option>
           </select>
         </Field>
         <Field label="段数">
-          <select id="plinko-rows" className="sel" value={rows} onChange={(e) => { setRows(Number(e.target.value) as PlinkoRows); setHot(null); }}>
+          <select id="plinko-rows" className="sel" disabled={auto.running} value={rows} onChange={(e) => { setRows(Number(e.target.value) as PlinkoRows); setHot(null); }}>
             <option value={8}>8</option><option value={12}>12</option><option value={16}>16</option>
           </select>
         </Field>
+        {auto.fields}
       </>}
-      action={<button className="go" onClick={drop} disabled={inFlight > 3}>ボールを落とす</button>}
+      action={auto.button}
       stage={<div className="plinko">
         <canvas ref={canvas} aria-label="プリンコの盤面" />
         <div className="bins" style={{ gridTemplateColumns: `repeat(${rows + 1},minmax(0,1fr))`, padding: `0 ${100 / (rows + 2) / 2}%` }}>

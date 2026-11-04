@@ -4,6 +4,7 @@ import { api } from "@/lib/api";
 import type { Card } from "@/lib/card";
 import { type Coin, fmt } from "@/lib/coins";
 import PlayingCard from "./PlayingCard";
+import { sfx, sfxResult } from "@/lib/sound";
 import Shell from "./Shell";
 import { type GameProps, type Msg, tone } from "./types";
 
@@ -33,6 +34,7 @@ export default function Poker({ coin, bet, betField, update }: GameProps) {
       const r = await api("/api/games/poker", { action: "deal", coin, bet: bet.toString() });
       setHand(r.hand); setHolds([false, false, false, false, false]); setPhase("holding"); setRank(null); setHandCoin(r.coin);
       setMsg({ text: `現在の役：${r.current}。残すカードをタップしてください。` });
+      sfx("card");
       update(r.wallets);
     } catch (e) { setMsg({ text: (e as Error).message, tone: "lose" }); }
     setBusy(false);
@@ -45,6 +47,7 @@ export default function Poker({ coin, bet, betField, update }: GameProps) {
       const net = BigInt(r.payout) - BigInt(r.stake);
       setMsg({ text: `${r.label}${r.mult ? ` ×${r.mult}` : ""}：${net > 0n ? "+" : ""}${fmt(net, r.coin)} ${r.coin}`, tone: tone(r.stake, r.payout) });
       update(r.wallets, true);
+      sfxResult(r.stake, r.payout);
     } catch (e) { setMsg({ text: (e as Error).message, tone: "lose" }); }
     setBusy(false);
   }

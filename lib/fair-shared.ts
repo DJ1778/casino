@@ -79,3 +79,10 @@ export function shuffleCards(floats: number[], decks: number): Card[] {
 
 /** 倍率（小数）×賭け金を、整数の最小単位で切り捨て計算 */
 export const applyMultiplier = (stake: bigint, mult: number) => (stake * BigInt(Math.round(mult * 10000))) / 10000n;
+
+/* クラッシュ：倍率 = e^(0.00006 × 経過ミリ秒)。クラッシュ地点は HMAC(サーバーシード, "crash:ラウンドID:0") から */
+export const CRASH_RATE = 0.00006;
+export const CRASH_MAX = 1000;
+export const crashMultiplierAt = (ms: number) => (ms <= 0 ? 1 : Math.floor(100 * Math.exp(CRASH_RATE * ms)) / 100);
+export const crashTimeFor = (m: number) => Math.ceil(Math.log(m) / CRASH_RATE);
+export const crashPointFrom = (f: number) => Math.min(CRASH_MAX, limboResult(f));

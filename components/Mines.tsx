@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
 import { type Coin, fmt } from "@/lib/coins";
 import { applyMultiplier } from "@/lib/fair-shared";
+import { sfx } from "@/lib/sound";
 import Shell, { Field } from "./Shell";
 import { type GameProps, type Msg, tone } from "./types";
 
@@ -22,6 +23,7 @@ export default function Mines({ coin, bet, betField, update }: GameProps) {
     try {
       const r = await api<V>("/api/games/mines", body);
       setV(r);
+      sfx(r.status === "done" ? (r.hitMine != null ? "boom" : "cashout") : (body as any).action === "start" ? "bet" : "gem");
       if (r.status === "done") {
         const net = BigInt(r.payout!) - BigInt(r.stake!);
         setMsg({ text: r.hitMine != null ? `地雷を踏みました：${fmt(net, r.coin!)} ${r.coin}` : `${r.multiplier}× で受け取り：+${fmt(net, r.coin!)} ${r.coin}`, tone: tone(r.stake!, r.payout!) });
