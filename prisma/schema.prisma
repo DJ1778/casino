@@ -1,0 +1,65 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String    @id @default(cuid())
+  email        String    @unique
+  name         String
+  passwordHash String
+  lastBonusAt  DateTime?
+  createdAt    DateTime  @default(now())
+  wallets      Wallet[]
+  sessions     Session[]
+  plays        Play[]
+  games        ActiveGame[]
+}
+
+model Session {
+  token     String   @id
+  userId    String
+  expiresAt DateTime
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+// 残高は最小単位の整数で保存（BTC=1e-8, ETH=1e-6, USDT=1e-2）。すべてデモ用。
+model Wallet {
+  userId String
+  coin   String
+  amount BigInt
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, coin])
+}
+
+model Play {
+  id        String   @id @default(cuid())
+  userId    String
+  game      String
+  coin      String
+  stake     BigInt
+  payout    BigInt
+  netUsd    Float
+  detail    String
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+}
+
+// 進行中のブラックジャック／ポーカー（山札はサーバー側だけに保存）
+model ActiveGame {
+  userId String
+  game   String
+  coin   String
+  stake  BigInt
+  state  String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, game])
+}
