@@ -59,7 +59,7 @@ export default function WorldBonanza(props: SlotCommonProps) {
   }
 
   return (
-    <SlotFrame {...props} id="world-bonanza" theme={fs ? (fs.sup ? "wb-super" : "wb-free") : ""} music={{ base: "base", free: "free" }}
+    <SlotFrame {...props} id="world-bonanza" theme={fs ? (fs.sup ? "wb-super" : "wb-free") : ""} music={{ base: "world-base", free: "world-free" }}
       logo={<><span className="wb-globe"><Globe /></span><span>WORLD</span><em>BONANZA</em></>}
       strip={fs ? `残りフリースピン ${fs.left}回 ・ 合計倍率 ×${fs.mult || 1}${fs.sup ? "（スーパー）" : ""}` : "同じ国旗が8個以上で当たり ・ 地球儀4個でフリースピン10回"}
       animate={animate}

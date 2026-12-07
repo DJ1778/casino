@@ -431,3 +431,106 @@ code.inline{display:inline;padding:1px 5px;font-size:11px}
 .tile-glyph{font-family:var(--display);font-weight:800;font-size:clamp(40px,7vw,64px);color:var(--gold);text-shadow:0 4px 0 rgba(0,0,0,.35)}
 .t-crash,.t-limbo{background:radial-gradient(120% 90% at 30% 10%,#3a6a4a,#122018)}
 .t-baccarat,.t-blackjack,.t-holdem,.t-poker{background:radial-gradient(120% 90% at 30% 10%,#1f6a52,#0f2a24)}
+
+/* Lucky Dragon / Sun Temple */
+.dragon-wrap{display:grid;gap:8px;width:min(92vw,calc((100vh - 440px) * 1.66),780px);max-width:100%}
+.dragon-wrap .reels5{width:100%}
+.jp-bar{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.jp{display:grid;justify-items:center;border-radius:10px;padding:4px 2px;border:2px solid rgba(255,255,255,.6);font-family:var(--display)}
+.jp b{font-size:11px;letter-spacing:.08em}.jp i{font-style:normal;font-size:13px;font-weight:800}
+.jp-MINI{background:linear-gradient(#7fd3ff,#2f7fe0)}.jp-MINOR{background:linear-gradient(#7dffb0,#16a35a)}
+.jp-MAJOR{background:linear-gradient(#ff8fcf,#c2337a)}.jp-GRAND{background:linear-gradient(#ffe27a,#e0901b);color:#3a1800}
+.coinv{position:absolute;bottom:22%;font-size:clamp(9px,2vw,14px);font-weight:800;color:#5a2a00;text-shadow:0 1px 0 #fff6c4}
+.coinv.jp-MINI,.coinv.jp-MINOR,.coinv.jp-MAJOR{background:none;color:#fff;text-shadow:0 1px 2px #000;font-size:clamp(8px,1.6vw,11px);border:0}
+.reels5.hold .wb-cell.empty{background:rgba(0,0,0,.35)}
+.wb-cell.fresh{animation:coinin .45s cubic-bezier(.3,1.4,.6,1) both}
+@keyframes coinin{from{transform:scale(.2) rotate(-90deg);opacity:0}to{transform:none;opacity:1}}
+.wb.th-dragon{background:radial-gradient(90% 60% at 50% 0%,#e8443a 0%,#9c1f2a 45%,#3b0a12 85%,#1a0408 100%)}
+.wb.th-dragon .reels5{background:linear-gradient(rgba(255,207,61,.25),rgba(120,20,30,.4));border-color:#ffcf3d}
+.wb.th-dragon.th-free{background:radial-gradient(90% 60% at 50% 0%,#ffd35a 0%,#c98a1b 40%,#5a1a12 85%,#200608 100%)}
+.mega{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;padding:10px;border-radius:18px;width:min(92vw,calc((100vh - 400px) * 1.05),640px);max-width:100%;aspect-ratio:6/7;
+  background:linear-gradient(rgba(255,230,170,.28),rgba(120,80,20,.3));border:3px solid #ffe7a8;box-shadow:0 0 0 4px #8a6420,0 18px 40px rgba(0,0,0,.45)}
+.mega-col{display:grid;grid-template-rows:repeat(var(--h),minmax(0,1fr));gap:4px;height:100%;overflow:hidden;animation:fall .42s cubic-bezier(.3,1.25,.6,1) both;--sh:2;min-height:0}
+.mega-cell{background:rgba(255,255,255,.16);border-radius:8px;min-height:0;animation:none;display:block;position:relative;overflow:hidden;aspect-ratio:auto!important;height:100%;width:100%}
+.mega-cell .art-wrap{position:absolute;inset:0;display:grid;place-items:center}
+.mega-cell .art{width:auto;height:86%;max-width:86%;aspect-ratio:1}
+.mega-cell .tag{font-size:6px;bottom:1px}
+.wb.th-temple{background:radial-gradient(90% 60% at 50% 0%,#ffb84d 0%,#c2702a 40%,#5a2a10 80%,#1e0c04 100%)}
+.wb.th-temple.th-free{background:radial-gradient(90% 60% at 50% 0%,#ffe27a 0%,#e0532f 40%,#5a1236 80%,#1e0410 100%)}
+.tile-art.t-dragon{background:radial-gradient(120% 80% at 50% 10%,#ff6a4a,#a01f2a 55%,#3b0a12)}
+.tile-art.t-temple{background:radial-gradient(120% 80% at 50% 10%,#ffcf6a,#c2702a 55%,#3a1a08)}
+
+/* ---------- Lucky Wheel Show ---------- */
+.show-stage{background:radial-gradient(120% 90% at 50% 0%,#3a2a8a,#1a1240 70%);border-radius:14px;padding:16px;border:1px solid #4a3aa0}
+.topslot{display:flex;justify-content:center;align-items:center;gap:10px;font-weight:700}
+.topslot span{font-size:12px;color:var(--muted);letter-spacing:.06em}
+.topslot b{background:linear-gradient(#ffe27a,#f29a1b);color:#3a1800;border-radius:8px;padding:4px 12px;min-width:120px;text-align:center}
+.wheel-wrap{position:relative;width:min(100%,360px);aspect-ratio:1;margin:0 auto}
+.wheel{width:100%;height:100%;display:block;filter:drop-shadow(0 10px 24px rgba(0,0,0,.5))}
+.wheel-pointer{position:absolute;top:-6px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:14px solid transparent;border-right:14px solid transparent;border-top:28px solid #ffd700;z-index:2;filter:drop-shadow(0 2px 2px rgba(0,0,0,.5))}
+.wheel-land{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);background:#ffd700;color:#3a1800;font-weight:800;border-radius:999px;padding:4px 14px;animation:bannerin .3s ease-out both;white-space:nowrap}
+.coinflip{position:relative;width:180px;height:90px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.coin-face{display:grid;place-items:center;border-radius:12px;font-weight:800;font-size:18px;border:3px solid #fff;transition:opacity .3s,transform .3s}
+.coin-face.red{background:#d8434b}.coin-face.blue{background:#2f7fe0}
+.coinflip.spin .coin-face{animation:pulse .3s ease-in-out infinite alternate}
+.coinflip.show-red .blue,.coinflip.show-blue .red{opacity:.25;transform:scale(.85)}
+.coinflip.show-red .red,.coinflip.show-blue .blue{transform:scale(1.12);box-shadow:0 0 18px #ffd700}
+.hunt{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;max-width:420px;margin:0 auto;width:100%}
+.hunt-card{aspect-ratio:3/4;display:grid;place-items:center;border-radius:8px;background:linear-gradient(#4a3aa0,#2a1a6a);border:2px solid #8a7aff;font-weight:800;font-size:14px}
+.hunt-card.open{background:linear-gradient(#2a2a4a,#1a1a30);color:var(--muted)}
+.hunt-card.pick{background:linear-gradient(#ffe27a,#f29a1b);color:#3a1800;transform:scale(1.12);box-shadow:0 0 16px #ffd700}
+.wheel-bets{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:8px}
+.wbet{display:grid;gap:2px;justify-items:center;padding:10px 4px;border-radius:12px;border:2px solid var(--c);background:color-mix(in srgb,var(--c) 18%,transparent);min-width:0}
+.wbet strong{font-size:13px}.wbet small{font-size:11px;color:var(--muted)}.wbet span{font-size:11px}
+.wbet.won{background:color-mix(in srgb,var(--c) 55%,transparent);box-shadow:0 0 14px var(--c)}
+/* ---------- Dragon Tiger ---------- */
+.dt{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px}
+.dt-side{display:grid;justify-items:center;gap:8px;padding:12px;border-radius:14px;border:2px solid rgba(255,255,255,.2)}
+.dt-side h3{margin:0;font-size:14px}
+.dt-side.dragon{border-color:#d8434b}.dt-side.tiger{border-color:#5b8def}
+.dt-side.won{background:rgba(242,184,75,.15);border-color:var(--gold)}
+.dt-vs{font-family:var(--display);font-weight:800;font-size:22px;color:var(--gold)}
+.card-slot{width:64px;height:92px;border-radius:9px;border:2px dashed rgba(255,255,255,.3)}
+.spots.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+.spots.five{grid-template-columns:repeat(5,minmax(0,1fr))}
+@media (max-width:520px){.spots.four,.spots.five{grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* ---------- PK ---------- */
+.pkc{display:grid;gap:10px}
+.pk-svg{width:100%;max-width:560px;margin:0 auto;display:block;border-radius:14px}
+.pk-zone{cursor:pointer}.pk-zone:hover circle{fill:rgba(255,226,122,.5)}
+.keeper{transition:transform .45s cubic-bezier(.2,.8,.3,1)}
+.pk-ball{transition:transform .45s cubic-bezier(.2,.7,.3,1);transform:translate(150px,180px)}
+.pk-dots{display:flex;justify-content:center;gap:10px;font-size:20px}
+.pk-dots .g{color:var(--win)}.pk-dots .m{color:var(--lose)}
+.pk-ladder{display:grid;gap:4px;font-size:13px}
+.pk-ladder span{padding:4px 8px;border-radius:8px;background:var(--bg);border:1px solid var(--line)}
+.pk-ladder .done{border-color:var(--win);color:var(--win)}.pk-ladder .now{border-color:var(--gold)}
+/* ---------- Football ---------- */
+.fixtures{display:grid;gap:8px}
+.fx-head,.fx-row{display:grid;grid-template-columns:minmax(0,2fr) repeat(3,minmax(0,1fr));gap:8px;align-items:center}
+.fx-head{font-size:11px;color:var(--muted)}
+.fx-row{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px}
+.fx-teams{display:grid;gap:4px;font-size:13px;font-weight:600}
+.fx-teams>span{display:flex;align-items:center;gap:6px;min-width:0}
+.odd{padding:10px 0;border-radius:10px;background:var(--panel-2);border:1px solid var(--line);font-weight:700}
+.odd.on{background:var(--gold);color:var(--gold-ink)}
+.badge{display:inline-block;width:16px;height:16px;border-radius:50%;border:1.5px solid #fff;flex:none}
+.match{display:grid;gap:10px}
+.score{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;background:#0a2a14;border:1px solid #1f6b3a;border-radius:14px;padding:12px}
+.score b{font-family:var(--display);font-size:clamp(28px,6vw,44px)}
+.score .team{display:flex;align-items:center;gap:8px;font-weight:700;min-width:0}
+.score .team.r{justify-content:flex-end}
+.clock{position:relative;height:22px;background:var(--bg);border-radius:999px;overflow:hidden;border:1px solid var(--line)}
+.clock-bar{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#1f6b3a,#3ddc97)}
+.clock span{position:absolute;right:10px;top:1px;font-size:12px;font-weight:700}
+.pitch{position:relative;aspect-ratio:2.2;border-radius:12px;background:repeating-linear-gradient(90deg,#2f8f4e 0 10%,#2a8046 10% 20%);border:2px solid #fff;overflow:hidden}
+.pitch::before{content:"";position:absolute;left:50%;top:0;bottom:0;border-left:2px solid rgba(255,255,255,.7)}
+.pitch::after{content:"";position:absolute;left:50%;top:50%;width:18%;aspect-ratio:1;border:2px solid rgba(255,255,255,.7);border-radius:50%;transform:translate(-50%,-50%)}
+.ballmove{position:absolute;width:12px;height:12px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px #222;transition:left .12s linear,top .12s linear}
+.feed{list-style:none;margin:0;padding:0;display:grid;gap:4px;font-size:13px}
+.feed li{padding:6px 10px;border-radius:8px;background:var(--bg);border:1px solid var(--line)}
+.feed li.goal{border-color:var(--gold);color:var(--gold);font-weight:700}
+/* ロビーのタイル */
+.t-wheel{background:radial-gradient(120% 90% at 30% 10%,#6a4adf,#1a1240)!important}
+.t-penalty,.t-football{background:radial-gradient(120% 90% at 30% 10%,#2f8f4e,#0a2a14)!important}
+.t-dragontiger{background:radial-gradient(120% 90% at 30% 10%,#a01f2a,#2a0a0e)!important}

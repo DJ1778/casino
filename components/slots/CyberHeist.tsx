@@ -64,7 +64,7 @@ export default function CyberHeist(props: SlotCommonProps) {
   }
 
   return (
-    <SlotFrame {...props} id="cyber-heist" theme={`th-heist ${fs ? "th-free" : ""}`} music={{ base: "heist", free: "free" }}
+    <SlotFrame {...props} id="cyber-heist" theme={`th-heist ${fs ? "th-free" : ""}`} music={{ base: "heist-base", free: "heist-free" }}
       logo={<><span className="logo-ico"><HeistSym s="V" /></span><span>CYBER</span><em>HEIST</em></>}
       strip={fs ? `${fs.mega ? "メガハイスト" : "ハイストスピン"} 残り${fs.left}回 ・ ワイルドは固定${fs.mega ? "・倍率が毎回+1" : ""}` : "1024通り ・ 倍率ワイルド ・ スキャッター3個でハイスト、4個でメガハイスト"}
       animate={animate}

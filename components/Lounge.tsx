@@ -9,6 +9,10 @@ import Crash from "./Crash";
 import { isMuted, setMuted, sfx } from "@/lib/sound";
 import { Brand, DemoBadge } from "./Brand";
 import Dice from "./Dice";
+import DragonTiger from "./DragonTiger";
+import Football from "./Football";
+import Penalty from "./Penalty";
+import WheelShow from "./WheelShow";
 import Holdem from "./Holdem";
 import { setMotion, useMotion } from "@/lib/motion";
 import FairPanel from "./FairPanel";
@@ -20,12 +24,14 @@ import { Field } from "./Shell";
 import CyberHeist from "./slots/CyberHeist";
 import DeepSea from "./slots/DeepSea";
 import type { SlotCommonProps } from "./slots/SlotFrame";
+import LuckyDragon from "./slots/LuckyDragon";
+import SunTemple from "./slots/SunTemple";
 import SushiCluster from "./slots/SushiCluster";
 import WorldBonanza, { WorldBonanzaTile } from "./slots/WorldBonanza";
-import { TileArt } from "./slots/art";
+import { TileArt, TileArt2 } from "./slots/art";
 import type { GameProps, Wallets } from "./types";
 
-type GameId = "lobby" | "holdem" | "crash" | "dice" | "limbo" | "mines" | "plinko" | "slots" | "baccarat" | "blackjack" | "poker";
+type GameId = "lobby" | "wheel" | "dragontiger" | "penalty" | "football" | "holdem" | "crash" | "dice" | "limbo" | "mines" | "plinko" | "slots" | "baccarat" | "blackjack" | "poker";
 const GROUPS: { title: string; games: { id: GameId; label: string; glyph: string; C: (p: GameProps) => React.ReactNode }[] }[] = [
   { title: "ホーム", games: [{ id: "lobby", label: "ロビー", glyph: "⌂", C: () => null }] },
   { title: "オリジナル", games: [
@@ -35,10 +41,16 @@ const GROUPS: { title: string; games: { id: GameId; label: string; glyph: string
     { id: "mines", label: "マインズ", glyph: "◆", C: Mines },
     { id: "plinko", label: "プリンコ", glyph: "∴", C: Plinko },
   ] },
+  { title: "ゲームショー", games: [{ id: "wheel", label: "Lucky Wheel Show", glyph: "◎", C: WheelShow }] },
+  { title: "スポーツ", games: [
+    { id: "penalty", label: "PKチャレンジ", glyph: "⚽", C: Penalty },
+    { id: "football", label: "バーチャルサッカー", glyph: "FC", C: Football },
+  ] },
   { title: "テーブル・スロット", games: [
     { id: "slots", label: "スロット", glyph: "7", C: () => null },
     { id: "baccarat", label: "バカラ", glyph: "♦", C: Baccarat },
     { id: "blackjack", label: "ブラックジャック", glyph: "♠", C: Blackjack },
+    { id: "dragontiger", label: "ドラゴンタイガー", glyph: "龍", C: DragonTiger },
     { id: "holdem", label: "テキサスホールデム", glyph: "♥", C: Holdem },
     { id: "poker", label: "ビデオポーカー", glyph: "♣", C: Poker },
   ] },
@@ -49,6 +61,8 @@ const SLOTS: { id: string; name: string; tag: string; maxWin: string; C: (p: Slo
   { id: "sushi-cluster", name: "Sushi Cluster", tag: "クラスター・倍率スポット", maxWin: "25,000×", C: SushiCluster, Art: () => <TileArt id="sushi-cluster" /> },
   { id: "deep-sea-haul", name: "Deep Sea Haul", tag: "10ライン・賞金回収", maxWin: "20,000×", C: DeepSea, Art: () => <TileArt id="deep-sea-haul" /> },
   { id: "cyber-heist", name: "Cyber Heist", tag: "1024通り・固定ワイルド", maxWin: "50,000×", C: CyberHeist, Art: () => <TileArt id="cyber-heist" /> },
+  { id: "lucky-dragon", name: "Lucky Dragon", tag: "ホールド＆ウィン・ジャックポット", maxWin: "5,000×", C: LuckyDragon, Art: () => <TileArt2 id="lucky-dragon" /> },
+  { id: "sun-temple", name: "Sun Temple Megaways", tag: "メガウェイズ・倍率持ち越し", maxWin: "30,000×", C: SunTemple, Art: () => <TileArt2 id="sun-temple" /> },
 ];
 type Play = { id: string; game: string; coin: Coin; stake: string; payout: string; detail: string; nonce: number | null };
 type Feed = { id: string; name: string; game: string; coin: Coin; stake: string; payout: string; mult: number };

@@ -2,7 +2,7 @@ import "server-only";
 import type { Card } from "../card";
 import { draw, shuffleCards } from "../deck";
 
-export type BacBets = { player: bigint; banker: bigint; tie: bigint };
+export type BacBets = { player: bigint; banker: bigint; tie: bigint; ppair?: bigint; bpair?: bigint };
 const pt = (c: Card) => (c.r >= 10 ? 0 : c.r);
 const total = (h: Card[]) => h.reduce((a, c) => a + pt(c), 0) % 10;
 
@@ -35,5 +35,9 @@ export function playBaccarat(bets: BacBets, floats: number[]) {
   if (winner === "player") payout += bets.player * 2n;
   if (winner === "banker") payout += (bets.banker * 195n) / 100n; // コミッション5%
   if (winner === "tie") payout += bets.tie * 9n + bets.player + bets.banker; // タイは8:1、P/Bは返却
-  return { player: p, banker: b, playerTotal: pv, bankerTotal: bv, winner, payout } as const;
+  // サイドベット：最初の2枚が同じ数字なら 11:1
+  const ppairWin = p[0].r === p[1].r, bpairWin = b[0].r === b[1].r;
+  if (ppairWin) payout += (bets.ppair ?? 0n) * 12n;
+  if (bpairWin) payout += (bets.bpair ?? 0n) * 12n;
+  return { player: p, banker: b, playerTotal: pv, bankerTotal: bv, winner, payout, ppairWin, bpairWin } as const;
 }

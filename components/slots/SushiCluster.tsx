@@ -59,7 +59,7 @@ export default function SushiCluster(props: SlotCommonProps) {
   }
 
   return (
-    <SlotFrame {...props} id="sushi-cluster" theme={`th-sushi ${fs ? "th-free" : ""}`} music={{ base: "sushi", free: "free" }}
+    <SlotFrame {...props} id="sushi-cluster" theme={`th-sushi ${fs ? "th-free" : ""}`} music={{ base: "sushi-base", free: "sushi-free" }}
       logo={<><span className="logo-ico"><SushiSym s="M" /></span><span>SUSHI</span><em>CLUSTER</em></>}
       strip={fs ? `残りフリースピン ${fs.left}回 ・ 倍率スポットは持ち越し` : "縦横に5個以上つながると当たり ・ 招き猫3個でフリースピン"}
       animate={animate}

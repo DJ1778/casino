@@ -75,7 +75,7 @@ export default function DeepSea(props: SlotCommonProps) {
   }
 
   return (
-    <SlotFrame {...props} id="deep-sea-haul" theme={`th-sea ${fs ? "th-free" : ""}`} music={{ base: "sea", free: "free" }}
+    <SlotFrame {...props} id="deep-sea-haul" theme={`th-sea ${fs ? "th-free" : ""}`} music={{ base: "sea-base", free: "sea-free" }}
       logo={<><span className="logo-ico"><SeaSym s="F" /></span><span>DEEP SEA</span><em>HAUL</em></>}
       strip={fs ? `残り${fs.left}回 ・ ダイバー ${fs.collected % 4}/4 ・ 倍率×${LEVEL_X[fs.level]}` : "10ライン ・ 宝箱3個でフリースピン ・ フリースピン中はダイバーが魚の賞金を回収"}
       animate={animate}
