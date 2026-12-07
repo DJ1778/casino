@@ -297,8 +297,8 @@ code.inline{display:inline;padding:1px 5px;font-size:11px}
 .wb-ante{background:linear-gradient(#7fd3ff,#2f7fe0)}
 .wb-ante.on{background:linear-gradient(#ffe27a,#f29a1b);color:#3a1800}
 .wb-buy b,.wb-ante b{font-size:14px}.wb-buy small,.wb-ante small{font-size:10px;opacity:.9}
-.wb-grid{position:relative;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;padding:10px;border-radius:18px;
-  width:min(92vw,calc((100vh - 390px) * 1.2),720px);max-width:100%;
+.wb-grid,.reels5{position:relative;display:grid;gap:5px;padding:10px;border-radius:18px;
+  width:min(92vw,calc((100vh - 400px) * var(--ratio,1.2)),var(--maxw,720px));max-width:100%;
   background:linear-gradient(rgba(255,255,255,.22),rgba(255,255,255,.08));border:3px solid rgba(255,255,255,.85);box-shadow:0 0 0 4px rgba(242,184,75,.7),0 18px 40px rgba(0,0,0,.4);overflow:hidden}
 .wb-cell{aspect-ratio:1;max-width:100%;border-radius:10px;background:rgba(255,255,255,.14);animation:fall .42s cubic-bezier(.3,1.25,.6,1) both;--sh:0}
 .wb-cell.hit{animation:pulse .45s ease-in-out infinite alternate;background:rgba(255,236,150,.55);z-index:1}
@@ -345,9 +345,13 @@ code.inline{display:inline;padding:1px 5px;font-size:11px}
 @media (max-width:640px){
   .wb-main{grid-template-columns:1fr}
   .wb-side{order:2;grid-template-columns:1fr 1fr;width:100%}
-  .wb-grid{width:100%}
-  .wb-bar{grid-template-columns:1fr auto;grid-template-areas:"credit credit" "bet bet" "spin auto"}
-  .wb-credit{grid-area:credit;text-align:center}.wb-bet{grid-area:bet;justify-content:center}.wb-spin{grid-area:spin;justify-self:end}.wb-auto{grid-area:auto;justify-self:start}
+  .wb-grid,.reels5{width:100%}
+  .wb-bar{grid-template-columns:1fr 1fr;grid-template-areas:"credit bet" "spin mini";gap:8px;padding:8px 10px}
+  .wb-credit{grid-area:credit}.wb-bet{grid-area:bet;justify-content:flex-end;gap:4px}.wb-bet>div,.wb-betval{min-width:0}
+  .wb-spin{grid-area:spin;justify-self:center;width:60px;height:60px}
+  .wb-mini{grid-area:mini;grid-template-columns:auto auto;align-self:center;justify-self:end}
+  .wb-logo{font-size:24px}.wb-body{gap:7px;padding-top:6px}
+  .wb-buy,.wb-ante{padding:6px}.wb-buy small,.wb-ante small{display:none}
   .wb-top{padding:8px 10px;gap:6px}.wb-top b{display:none}
   .wb-back,.wb-tools button{font-size:12px;padding:6px 8px}.wb-tools{gap:6px}
   .wb-strip{font-size:12px}
@@ -355,3 +359,75 @@ code.inline{display:inline;padding:1px 5px;font-size:11px}
 
 /* アニメーションオフ */
 [data-motion="off"] *,[data-motion="off"] *::before,[data-motion="off"] *::after{animation:none!important;transition:none!important}
+
+/* ---------- スロット共通（追加分） ---------- */
+.g6x5{grid-template-columns:repeat(6,minmax(0,1fr));--ratio:1.2;--maxw:720px}
+.g7x7{grid-template-columns:repeat(7,minmax(0,1fr));--ratio:1;--maxw:620px;gap:4px}
+.reels5{grid-template-columns:repeat(5,minmax(0,1fr));--ratio:1.66;--maxw:780px;
+  background:linear-gradient(rgba(255,255,255,.2),rgba(255,255,255,.06));border:3px solid rgba(255,255,255,.85);box-shadow:0 0 0 4px rgba(242,184,75,.7),0 18px 40px rgba(0,0,0,.4);overflow:hidden}
+.reels5.r4{--ratio:1.25;--maxw:720px}
+.wb-boardwrap{position:relative;max-width:100%;cursor:pointer}
+.wb-skiphint{position:absolute;right:10px;bottom:-22px;font-size:11px;opacity:.7}
+.reel-cell{animation:none}
+.reel-cell.blur .art{filter:blur(2.5px);animation:reelblur .12s linear infinite}
+@keyframes reelblur{from{transform:translateY(-12%)}to{transform:translateY(12%)}}
+.paylines{position:absolute;inset:10px;width:calc(100% - 20px);height:calc(100% - 20px);pointer-events:none}
+.paylines polyline{fill:none;stroke:#ffe27a;stroke-width:1.2;vector-effect:non-scaling-stroke;stroke-linejoin:round;filter:drop-shadow(0 0 3px rgba(255,226,122,.9));opacity:.9}
+.paylines polyline{stroke-width:4px}
+.art{width:88%;height:88%;display:block;margin:auto}
+.art-wrap{position:relative;width:100%;height:100%;display:grid;place-items:center}
+.wb-cell{display:grid;place-items:center;position:relative}
+.fishval{position:absolute;bottom:4%;left:50%;transform:translateX(-50%);font-size:clamp(9px,2vw,14px);color:#fff;background:#0b3f86;border:1.5px solid #ffe27a;border-radius:999px;padding:0 6px;white-space:nowrap}
+.tag{position:absolute;bottom:2%;font-size:clamp(6px,1.2vw,9px);font-weight:800;letter-spacing:.08em;color:#fff;background:#c0353d;border-radius:4px;padding:0 4px}
+.neon-wild{background:radial-gradient(circle,rgba(255,79,216,.45),transparent 70%);border-radius:10px}
+.neon-wild.sticky{box-shadow:inset 0 0 0 2px #59f0ff,0 0 14px rgba(89,240,255,.6);border-radius:10px}
+.wildm{position:absolute;bottom:6%;font-size:clamp(10px,2.2vw,15px);color:#ffe27a;text-shadow:0 0 6px #ff4fd8}
+.spot1{background:rgba(255,226,122,.28)!important;box-shadow:inset 0 0 0 2px rgba(255,226,122,.55)}
+.spotm{background:radial-gradient(circle,#ffe27a,#f29a1b)!important;box-shadow:inset 0 0 0 2px #fff,0 0 10px rgba(242,184,75,.7)}
+.spotx{position:absolute;top:2px;right:3px;font-size:clamp(8px,1.6vw,12px);color:#5a2500;background:#fff6c4;border-radius:5px;padding:0 3px;line-height:1.3}
+.logo-ico{width:1.1em;height:1.1em;display:inline-grid}
+.wb-betval{display:grid;text-align:center;min-width:96px;background:none!important;width:auto!important;height:auto!important;border-radius:8px!important;font-size:inherit!important}
+.wb-betval b{font-size:14px}
+.wb-mini{display:grid;gap:6px}
+.wb-turbo{font-weight:700;font-size:12px;padding:7px 10px;border-radius:10px;background:rgba(255,255,255,.16)}
+.wb-turbo.on{background:#f2b84b;color:#3a1800}
+.wb-credit small.p{color:#9dffcb}.wb-credit small.n{color:#ffb3b3}
+.wb-spin svg.spinning{animation:spinglobe .8s linear infinite}
+.wb-levels{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%;max-height:50vh;overflow-y:auto}
+.wb-levels button{padding:10px 4px;border-radius:10px;background:rgba(255,255,255,.16);font-size:13px;font-weight:700}
+.wb-levels button.on{background:#f2b84b;color:#3a1800}
+.wb-payh,.wb-payrow{grid-template-columns:1.6fr repeat(var(--n,3),minmax(0,1fr))!important}
+.paysym{width:32px;height:30px;display:inline-grid;flex:none}
+.paysym .sym{width:32px;height:24px}
+/* テーマ */
+.wb.th-sushi{background:radial-gradient(90% 60% at 50% 0%,#e8544a 0%,#9c2a2f 45%,#3b1418 85%,#1d0a0c 100%)}
+.wb.th-sushi .wb-grid,.wb.th-sushi .reels5{background:linear-gradient(#f3e2c3,#d9bf92);border-color:#fff7e6;box-shadow:0 0 0 4px #1d2b22,0 18px 40px rgba(0,0,0,.45)}
+.wb.th-sushi .wb-cell{background:rgba(255,255,255,.45)}
+.wb.th-sushi.th-free{background:radial-gradient(90% 60% at 50% 0%,#ffd35a 0%,#e0532f 40%,#5a1218 85%,#200608 100%)}
+.wb.th-sea{background:radial-gradient(90% 60% at 50% 0%,#5fd3ff 0%,#1a7fc4 40%,#0b3f6e 80%,#041a30 100%)}
+.wb.th-sea .reels5{background:linear-gradient(rgba(180,235,255,.35),rgba(20,90,150,.35))}
+.wb.th-sea.th-free{background:radial-gradient(90% 60% at 50% 0%,#7dffd8 0%,#16a39a 40%,#0b4f5e 80%,#04202a 100%)}
+.wb.th-heist{background:radial-gradient(90% 60% at 50% 0%,#4a2a8a 0%,#1e1240 45%,#0a0818 90%);}
+.wb.th-heist::before{opacity:.25;background-image:linear-gradient(rgba(89,240,255,.4) 1px,transparent 1px),linear-gradient(90deg,rgba(89,240,255,.4) 1px,transparent 1px);background-size:28px 28px}
+.wb.th-heist .reels5{background:rgba(8,10,30,.8);border-color:#59f0ff;box-shadow:0 0 0 3px #ff4fd8,0 0 30px rgba(89,240,255,.35)}
+.wb.th-heist .wb-cell{background:rgba(89,240,255,.06)}
+.wb.th-heist.th-free{background:radial-gradient(90% 60% at 50% 0%,#ff4fd8 0%,#5a1a84 45%,#12081e 90%)}
+/* ロビー */
+.lobby-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.search{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 12px;color:var(--fg);font:15px var(--body);min-width:0;width:min(100%,280px)}
+.lobby-sec{display:grid;gap:10px}
+.lobby-sec h2{margin:0;font-family:var(--display);font-size:18px}
+.tile-name{font-weight:700;font-size:14px}
+.tile-meta{display:flex;justify-content:space-between;gap:6px;font-size:12px;color:var(--muted);flex-wrap:wrap}
+.tile-meta .tile-live{font-size:12px}
+.tile-tag{font-size:11px;color:var(--gold)}
+.tile-art.t-sushi{background:radial-gradient(120% 80% at 50% 10%,#ff7a5a,#b02a33 55%,#3b1418)}
+.tile-art.t-sea{background:radial-gradient(120% 80% at 50% 10%,#7fdcff,#1a7fc4 55%,#05213d)}
+.tile-art.t-heist{background:radial-gradient(120% 80% at 50% 10%,#7a4adf,#2a1458 55%,#0a0818)}
+.tile-row{position:absolute;left:6%;right:6%;top:6%;display:grid;grid-template-columns:repeat(4,1fr);gap:4%}
+.tile-row span{aspect-ratio:1;display:grid}
+.tile-hero{position:absolute;left:24%;width:52%;top:24%;aspect-ratio:1;display:grid;filter:drop-shadow(0 8px 18px rgba(0,0,0,.45))}
+.t-game{display:grid;place-items:center;aspect-ratio:4/3!important;background:radial-gradient(120% 90% at 30% 10%,#2b3a4c,#121820)}
+.tile-glyph{font-family:var(--display);font-weight:800;font-size:clamp(40px,7vw,64px);color:var(--gold);text-shadow:0 4px 0 rgba(0,0,0,.35)}
+.t-crash,.t-limbo{background:radial-gradient(120% 90% at 30% 10%,#3a6a4a,#122018)}
+.t-baccarat,.t-blackjack,.t-holdem,.t-poker{background:radial-gradient(120% 90% at 30% 10%,#1f6a52,#0f2a24)}

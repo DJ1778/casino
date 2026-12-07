@@ -1,4 +1,3 @@
-import "server-only";
 
 /*
  * 6×5のスキャッター配当スロット（連鎖あり）。
@@ -7,10 +6,18 @@ import "server-only";
  * - 倍率ボム（最高10000倍）はフリースピン中だけ出現し、当たりがあったスピンで合計倍率に加算される
  * - 1回のベットでの勝ちは賭け金の100000倍で打ち止め（カンスト）
  */
+import { MAX_WIN_CHANCE, type SlotMeta } from "./common";
+
+export const META: SlotMeta = {
+  id: "world-bonanza", name: "World Bonanza", maxWin: 100000,
+  buys: [
+    { id: "fs", label: "フリースピン", cost: 100, desc: "地球儀4個を確定で配置" },
+    { id: "super", label: "スーパーフリースピン", cost: 500, desc: "倍率ボムが出やすく最低×5" },
+  ],
+  ante: { label: "アンテベット", factor: 1.25, desc: "フリースピン当選率が約2倍" },
+};
 export const COLS = 6, ROWS = 5, CELLS = COLS * ROWS;
 export const MAX_WIN = 100_000;
-/** 練習用の特別設定：この確率でカンストする演出になる。0 にすると通常の抽選だけになる */
-export const MAX_WIN_CHANCE = 0.5;
 
 export type Sym = "B" | "K" | "E" | "T" | "H" | "Q" | "R" | "C" | "D" | "S" | "X";
 export type Cell = { s: Sym; m?: number };
@@ -26,6 +33,7 @@ export const PAYS: [Sym, number, number, number, number][] = [
   ["C", 17, 0.4, 1, 3],   // 丸い宝石
   ["D", 18, 0.3, 0.8, 2], // ひし形の宝石
 ];
+META.pays = { heads: ["8〜9個", "10〜11個", "12個〜"], rows: PAYS.map(([s, , ...v]) => ({ s, v })) };
 export const SCATTER_PAY: Record<number, number> = { 4: 2, 5: 5, 6: 50 };
 const SCATTER_W = 2;
 const BOMBS: [number, number][] = [[2, 30], [3, 20], [4, 15], [5, 12], [6, 8], [8, 6], [10, 5], [12, 4], [15, 3], [20, 3], [25, 2], [50, 1.5], [100, 1], [250, 0.5], [500, 0.3], [1000, 0.15], [10000, 0.02]];
@@ -109,8 +117,8 @@ function maxWinGrid(next: () => number, grid: Cell[]): Cell[] {
   return g;
 }
 
-export function playBonanza(next: () => number, opts: { ante?: boolean; buy?: Buy | null } = {}) {
-  const buy = opts.buy ?? null;
+export function play(next: () => number, opts: { ante?: boolean; buy?: string | null } = {}) {
+  const buy = (opts.buy ?? null) as Buy | null;
   const mode: Mode = { ante: !!opts.ante && !buy, superFs: buy === "super" };
   const forced = next() < MAX_WIN_CHANCE;
   let grid: Cell[] = Array.from({ length: CELLS }, () => newCell(next, false, mode));

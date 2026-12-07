@@ -1,6 +1,6 @@
 import { requireUser } from "@/lib/auth";
 import { prisma } from "@/lib/db";
-import { MAX_WIN_CHANCE } from "@/lib/games/bonanza";
+import { MAX_WIN_CHANCE, SLOT_GAME_NAMES } from "@/lib/slots";
 import { route } from "@/lib/http";
 
 // 直近7日間のデモ収支（ドル換算）上位10人
@@ -10,7 +10,7 @@ export const GET = route(async () => {
   const rows = await prisma.play.groupBy({
     by: ["userId"],
     // スロットは練習用の特別設定（カンスト確率1/2）なので集計しない
-    where: { createdAt: { gte: since }, ...(MAX_WIN_CHANCE > 0.001 ? { game: { not: "スロット" } } : {}) },
+    where: { createdAt: { gte: since }, ...(MAX_WIN_CHANCE > 0.001 ? { game: { notIn: SLOT_GAME_NAMES } } : {}) },
     _sum: { netUsd: true },
     _count: true,
     orderBy: { _sum: { netUsd: "desc" } },

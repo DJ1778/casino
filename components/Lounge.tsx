@@ -17,11 +17,17 @@ import Mines from "./Mines";
 import Plinko from "./Plinko";
 import Poker from "./Poker";
 import { Field } from "./Shell";
-import WorldBonanza, { WorldBonanzaTile } from "./WorldBonanza";
+import CyberHeist from "./slots/CyberHeist";
+import DeepSea from "./slots/DeepSea";
+import type { SlotCommonProps } from "./slots/SlotFrame";
+import SushiCluster from "./slots/SushiCluster";
+import WorldBonanza, { WorldBonanzaTile } from "./slots/WorldBonanza";
+import { TileArt } from "./slots/art";
 import type { GameProps, Wallets } from "./types";
 
-type GameId = "holdem" | "crash" | "dice" | "limbo" | "mines" | "plinko" | "slots" | "baccarat" | "blackjack" | "poker";
+type GameId = "lobby" | "holdem" | "crash" | "dice" | "limbo" | "mines" | "plinko" | "slots" | "baccarat" | "blackjack" | "poker";
 const GROUPS: { title: string; games: { id: GameId; label: string; glyph: string; C: (p: GameProps) => React.ReactNode }[] }[] = [
+  { title: "ホーム", games: [{ id: "lobby", label: "ロビー", glyph: "⌂", C: () => null }] },
   { title: "オリジナル", games: [
     { id: "crash", label: "クラッシュ", glyph: "↯", C: Crash },
     { id: "dice", label: "ダイス", glyph: "⚄", C: Dice },
@@ -38,6 +44,12 @@ const GROUPS: { title: string; games: { id: GameId; label: string; glyph: string
   ] },
 ];
 const ALL = GROUPS.flatMap((g) => g.games);
+const SLOTS: { id: string; name: string; tag: string; maxWin: string; C: (p: SlotCommonProps) => React.ReactNode; Art: () => React.ReactNode }[] = [
+  { id: "world-bonanza", name: "World Bonanza", tag: "どこでも8個・連鎖・倍率ボム", maxWin: "100,000×", C: WorldBonanza, Art: WorldBonanzaTile },
+  { id: "sushi-cluster", name: "Sushi Cluster", tag: "クラスター・倍率スポット", maxWin: "25,000×", C: SushiCluster, Art: () => <TileArt id="sushi-cluster" /> },
+  { id: "deep-sea-haul", name: "Deep Sea Haul", tag: "10ライン・賞金回収", maxWin: "20,000×", C: DeepSea, Art: () => <TileArt id="deep-sea-haul" /> },
+  { id: "cyber-heist", name: "Cyber Heist", tag: "1024通り・固定ワイルド", maxWin: "50,000×", C: CyberHeist, Art: () => <TileArt id="cyber-heist" /> },
+];
 type Play = { id: string; game: string; coin: Coin; stake: string; payout: string; detail: string; nonce: number | null };
 type Feed = { id: string; name: string; game: string; coin: Coin; stake: string; payout: string; mult: number };
 type LB = { name: string; netUsd: number; plays: number };
@@ -49,14 +61,15 @@ export default function Lounge({ name, verifiedNow }: { name: string; verifiedNo
   const [walletOpen, setWalletOpen] = useState(false);
   const [bets, setBets] = useState<Record<Coin, bigint>>({ BTC: COINS.BTC.defaultBet, ETH: COINS.ETH.defaultBet, USDT: COINS.USDT.defaultBet });
   const [betText, setBetText] = useState(fmt(COINS.BTC.defaultBet, "BTC"));
-  const [game, setGame] = useState<GameId>("dice");
+  const [game, setGame] = useState<GameId>("lobby");
+  const [query, setQuery] = useState("");
   const [tab, setTab] = useState<"feed" | "mine" | "rank">("feed");
   const [plays, setPlays] = useState<Play[]>([]);
   const [feed, setFeed] = useState<Feed[]>([]);
   const [lb, setLb] = useState<LB[]>([]);
   const [bonusAt, setBonusAt] = useState(0);
-  const [slotOpen, setSlotOpen] = useState(false);
-  const [players, setPlayers] = useState(0);
+  const [slotOpen, setSlotOpen] = useState<string | null>(null);
+  const [players, setPlayers] = useState<Record<string, number>>({});
   const [note, setNote] = useState(verifiedNow ? "メールアドレスの確認が完了しました。デモ残高で遊べます。" : "");
   const [muted, setMutedState] = useState(false);
   const motion = useMotion();
@@ -72,7 +85,7 @@ export default function Lounge({ name, verifiedNow }: { name: string; verifiedNo
     try { const g = localStorage.getItem("bl.game") as GameId | null; if (g && ALL.some((x) => x.id === g)) setGame(g); } catch {}
     api("/api/me").then((r) => { setWallets(r.wallets); setBonusAt(r.bonusAvailableAt); }).catch(() => {});
     refreshLists();
-    const loadPlayers = () => api("/api/slots/players").then((r) => setPlayers(r.worldBonanza)).catch(() => {});
+    const loadPlayers = () => api("/api/slots/players").then((r) => setPlayers(r)).catch(() => {});
     void loadPlayers();
     const t = setInterval(() => { api("/api/feed").then((r) => setFeed(r.rows)).catch(() => {}); void loadPlayers(); }, 8000);
     const close = (e: MouseEvent) => { if (!walletRef.current?.contains(e.target as Node)) setWalletOpen(false); };
@@ -99,6 +112,12 @@ export default function Lounge({ name, verifiedNow }: { name: string; verifiedNo
   const bet = bets[coin];
   const cur = ALL.find((g) => g.id === game)!;
   const Game = cur.C;
+  const OpenSlot = SLOTS.find((s) => s.id === slotOpen)?.C;
+  const match = (text: string) => !query.trim() || text.toLowerCase().includes(query.trim().toLowerCase());
+  function openSlot(id: string) {
+    setSlotOpen(id);
+    try { document.documentElement.requestFullscreen?.().catch(() => {}); } catch {}
+  }
   const bonusReady = Date.now() >= bonusAt;
 
   const betField = (
@@ -161,12 +180,32 @@ export default function Lounge({ name, verifiedNow }: { name: string; verifiedNo
         <div className="mbonus"><button className="bonus" onClick={claim} disabled={!bonusReady}>{bonusReady ? "デイリーボーナスを受け取る" : "ボーナスは受け取り済み"}</button></div>
         {note && <p className="who" style={{ margin: 0 }} aria-live="polite">{note}</p>}
 
-        {game === "slots" ? (
-          <section className="lobby" aria-label="スロット">
-            <h1 className="gtitle">スロット</h1>
-            <div className="tiles">
-              <WorldBonanzaTile players={players} onOpen={() => { setSlotOpen(true); try { document.documentElement.requestFullscreen?.().catch(() => {}); } catch {} }} />
+        {game === "lobby" || game === "slots" ? (
+          <section className="lobby" aria-label={game === "lobby" ? "ロビー" : "スロット"}>
+            <div className="lobby-head">
+              <h1 className="gtitle">{game === "lobby" ? "ロビー" : "スロット"}</h1>
+              <input id="game-search" className="search" type="search" placeholder="ゲームを検索" value={query} onChange={(e) => setQuery(e.target.value)} />
             </div>
+            {[
+              { title: "スロット", show: true, items: SLOTS.filter((s) => match(s.name + s.tag)).map((s) => (
+                <button key={s.id} className="tile-card" onClick={() => openSlot(s.id)} aria-label={`${s.name} を開く`}>
+                  <s.Art />
+                  <span className="tile-name">{s.name}</span>
+                  <span className="tile-meta"><span className="tile-live"><i />{players[s.id] ?? 0} プレイ中</span><span>最大 {s.maxWin}</span></span>
+                  <span className="tile-tag">{s.tag}</span>
+                </button>)) },
+              ...GROUPS.slice(1).map((g) => ({ title: g.title, show: game === "lobby", items: g.games.filter((x) => x.id !== "slots" && match(x.label)).map((x) => (
+                <button key={x.id} className="tile-card" onClick={() => pickGame(x.id)} aria-label={`${x.label} を開く`}>
+                  <div className={`tile-art t-game t-${x.id}`}><span className="tile-glyph">{x.glyph}</span></div>
+                  <span className="tile-name">{x.label}</span>
+                </button>)) })),
+            ].filter((sec) => sec.show && sec.items.length).map((sec) => (
+              <div key={sec.title} className="lobby-sec">
+                <h2>{sec.title === "テーブル・スロット" ? "テーブル" : sec.title}</h2>
+                <div className="tiles">{sec.items}</div>
+              </div>
+            ))}
+            {query && !SLOTS.some((s) => match(s.name + s.tag)) && !ALL.some((x) => match(x.label)) && <p className="empty">「{query}」に一致するゲームはありません。</p>}
           </section>
         ) : (
           <section className="game" aria-label={cur.label}>
@@ -174,8 +213,8 @@ export default function Lounge({ name, verifiedNow }: { name: string; verifiedNo
             <Game key={game} coin={coin} bet={bet} betField={betField} update={update} />
           </section>
         )}
-        {slotOpen && <WorldBonanza coin={coin} bet={bet} setBet={setBet} wallets={wallets} update={update}
-          onClose={() => { setSlotOpen(false); try { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); } catch {} }} />}
+        {OpenSlot && <OpenSlot coin={coin} bet={bet} setBet={setBet} wallets={wallets} update={update}
+          onClose={() => { setSlotOpen(null); try { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); } catch {} }} />}
 
         <section className="ledger">
           <div className="tabs" role="tablist">

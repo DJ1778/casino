@@ -2,7 +2,7 @@
 // ピコピコした矩形波は使わず、パッド・エレピ・マリンバ風の音・ベース・ドラムにリバーブとディレイをかける。
 
 const R = -1;
-export type TrackName = "base" | "free";
+export type TrackName = "base" | "free" | "sushi" | "sea" | "heist";
 type Track = {
   bpm: number;
   chords: number[][];  // 1小節ごとの和音（MIDI番号）
@@ -53,6 +53,66 @@ export const TRACKS: Record<TrackName, Track> = {
       86, R, 84, R, 81, R, 77, R, 81, R, R, 84, R, R, 81, R,
       79, R, 81, R, 84, R, 86, R, 88, R, R, 86, R, R, 84, R,
       83, R, 79, R, 83, R, 86, R, 91, R, R, R, 88, R, R, R,
+    ],
+  },
+  // Sushi Cluster：和風の五音音階（D・E・G・A・B）、ゆったり
+  sushi: {
+    bpm: 96,
+    chords: [[62, 66, 69, 74], [59, 62, 66, 71], [55, 59, 62, 67], [57, 61, 64, 69]],
+    bass: [38, 35, 31, 33],
+    bassSteps: [0, 7, 10],
+    stabs: [4, 12],
+    arp: false,
+    kick: [0, 8], clap: [4, 12], hat: [2, 6, 10, 14],
+    lead: [
+      74, R, 76, R, 79, R, R, 81, R, R, 79, R, 76, R, R, R,
+      71, R, 74, R, 76, R, R, 79, R, R, 76, R, 74, R, R, R,
+      79, R, 81, R, 83, R, R, 86, R, R, 83, R, 81, R, 79, R,
+      81, R, R, 79, R, R, 76, R, 74, R, 76, R, R, R, R, R,
+      86, R, 83, R, 81, R, 83, R, 86, R, R, 88, R, R, 86, R,
+      83, R, 81, R, 79, R, 81, R, 83, R, R, R, 79, R, R, R,
+      79, R, 76, R, 74, R, 76, R, 79, R, 81, R, 83, R, R, R,
+      81, R, 79, R, 76, R, 74, R, 76, R, R, R, 74, R, R, R,
+    ],
+  },
+  // Deep Sea Haul：のんびりした裏打ちのリズム。Fmaj7 → Em7 → Dm7 → C
+  sea: {
+    bpm: 90,
+    chords: [[65, 69, 72, 76], [64, 67, 71, 74], [62, 65, 69, 72], [60, 64, 67, 71]],
+    bass: [41, 40, 38, 36],
+    bassSteps: [0, 3, 8, 11],
+    stabs: [2, 6, 10, 14],
+    arp: false,
+    kick: [0, 10], clap: [8], hat: [2, 6, 10, 14],
+    lead: [
+      77, R, R, 76, R, 72, R, R, 74, R, R, R, 72, R, R, R,
+      76, R, R, 74, R, 71, R, R, 72, R, R, R, R, R, R, R,
+      74, R, R, 72, R, 69, R, R, 72, R, 74, R, 77, R, R, R,
+      76, R, R, R, 74, R, 72, R, 71, R, R, R, 72, R, R, R,
+      81, R, R, 79, R, 77, R, R, 76, R, R, R, 74, R, R, R,
+      79, R, R, 77, R, 76, R, R, 74, R, R, R, R, R, R, R,
+      77, R, 76, R, 74, R, 72, R, 74, R, 76, R, 77, R, 79, R,
+      76, R, R, R, 74, R, R, R, 72, R, R, R, R, R, R, R,
+    ],
+  },
+  // Cyber Heist：暗めのシンセウェーブ。Am → F → C → E
+  heist: {
+    bpm: 112,
+    chords: [[57, 60, 64, 69], [53, 57, 60, 65], [55, 60, 64, 67], [56, 59, 64, 68]],
+    bass: [33, 29, 36, 28],
+    bassSteps: [0, 2, 4, 6, 8, 10, 12, 14],
+    stabs: [6, 14],
+    arp: true,
+    kick: [0, 4, 8, 12], clap: [4, 12], hat: [2, 6, 10, 14],
+    lead: [
+      69, R, R, R, 72, R, 71, R, 69, R, R, R, 64, R, R, R,
+      65, R, R, R, 69, R, 67, R, 65, R, R, R, 60, R, R, R,
+      67, R, R, R, 72, R, 71, R, 72, R, 74, R, 76, R, R, R,
+      75, R, R, R, 71, R, R, R, 68, R, 71, R, 75, R, R, R,
+      81, R, R, R, 79, R, 77, R, 76, R, R, R, 72, R, R, R,
+      77, R, R, R, 76, R, 74, R, 72, R, R, R, 69, R, R, R,
+      79, R, R, R, 76, R, 72, R, 76, R, 79, R, 84, R, R, R,
+      83, R, R, R, 80, R, R, R, 76, R, R, R, 71, R, R, R,
     ],
   },
 };
